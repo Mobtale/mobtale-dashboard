@@ -12,6 +12,8 @@ export type ActionDone =
   | "placementCreated"
   | "brandBlocked"
   | "brandUnblocked"
+  | "ownBrandBlocked"
+  | "ownBrandUnblocked"
   | "keyRevoked"
   | "campaignCreated"
   | "userDisabled";

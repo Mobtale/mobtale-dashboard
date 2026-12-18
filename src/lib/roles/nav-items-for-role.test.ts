@@ -8,7 +8,7 @@ it.each([
     ["/admin", "/admin/campaigns", "/admin/brands", "/admin/publishers", "/admin/users", "/admin/reports"],
   ],
   ["brand", ["/brand/campaigns", "/brand/reports"]],
-  ["publisher", ["/publisher/earnings", "/publisher/reports"]],
+  ["publisher", ["/publisher/earnings", "/publisher/blocked-brands", "/publisher/webhooks", "/publisher/reports"]],
 ] as const)("%s sees %j, all of which it may open", (role, expected) => {
   const hrefs = navItemsForRole(role).map((item) => item.href);
   expect(hrefs).toEqual(expected);

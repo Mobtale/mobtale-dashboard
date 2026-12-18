@@ -50,8 +50,9 @@ npm run typecheck && npm test && npm run build
    from `/v1/dashboard/reports/performance`, daily event summaries, and CSV
    export through `/reports/export`. Still to do: campaign and app names
    instead of ids.
-4. Publisher: payouts history, blocked brands, webhook endpoint, retention
-   (once the backend exposes it).
+4. Publisher. Done: payout history on Earnings (paged by `cursor`), blocked
+   brands (block or unblock), webhook endpoint per environment (signing secret
+   shown once). Still to do: retention (once the backend exposes it).
 5. Audit log view and engagement reversal for Super Admin.
 6. Pagination on every list (`nextCursor`).
 
