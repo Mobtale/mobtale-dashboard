@@ -7,5 +7,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/admin/:path*", "/brand/:path*", "/publisher/:path*"],
+  matcher: ["/", "/admin/:path*", "/brand/:path*", "/publisher/:path*", "/reports/:path*"],
 };

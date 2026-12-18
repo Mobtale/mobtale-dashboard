@@ -44,9 +44,12 @@ npm run typecheck && npm test && npm run build
    disable); a publisher's webhook endpoint (signing secret shown once).
    Every action is a server action that confirms first and shows the backend
    error code on failure (`runBackendAction`, `outcomePath`, `readActionNotice`).
-3. Reports: daily event summaries with date range and CSV export
-   (`/v1/dashboard/reports/events`), funnel (served → impressions → starts →
-   verified), CPVE.
+3. Done: Reports for every role (`/admin/reports`, `/brand/reports`,
+   `/publisher/reports`): date range and environment filter, campaign funnel
+   (served → impressions → starts → verified, reversed) with spend and CPVE
+   from `/v1/dashboard/reports/performance`, daily event summaries, and CSV
+   export through `/reports/export`. Still to do: campaign and app names
+   instead of ids.
 4. Publisher: payouts history, blocked brands, webhook endpoint, retention
    (once the backend exposes it).
 5. Audit log view and engagement reversal for Super Admin.

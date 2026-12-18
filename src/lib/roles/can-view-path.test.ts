@@ -11,6 +11,10 @@ describe("canViewPath", () => {
     ["brand", "/brandx", false],
     ["publisher", "/publisher/earnings", true],
     ["publisher", "/brand/campaigns", false],
+    ["brand", "/brand/reports", true],
+    ["brand", "/publisher/reports", false],
+    ["publisher", "/publisher/reports", true],
+    ["publisher", "/admin/reports", false],
   ] as const)("%s on %s → %s", (role, path, expected) => {
     expect(canViewPath(role, path)).toBe(expected);
   });

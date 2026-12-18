@@ -3,4 +3,5 @@ export type DashboardConfig = {
   requestTimeoutMs: number;
   sessionMaxAgeSeconds: number;
   secureCookies: boolean;
+  reportDefaultDays: number;
 };

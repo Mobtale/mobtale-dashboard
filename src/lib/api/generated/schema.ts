@@ -464,6 +464,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/dashboard/reports/performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daily campaign funnel and cost per verified engagement
+         * @description One row per day, publisher, app, environment and campaign, scoped by
+         *     the caller's role exactly as `GET /v1/dashboard/reports/events`: a
+         *     brand user sees only its own campaigns, a publisher user only its
+         *     own apps, and neither can widen that with `brandId` or
+         *     `publisherId`. Days are counted in the business time zone.
+         *
+         *     - `served`: deliveries made that day.
+         *     - `impressions`: `gig_impression` events received that day, from the
+         *       event summaries the worker rebuilds every few minutes.
+         *     - `starts`: engagements started that day.
+         *     - `verified`: engagements verified that day and not reversed since.
+         *     - `reversed`: engagements verified that day and reversed since.
+         *     - `spentPaise`: what the verified engagements cost their brands.
+         *       Reversed engagements are refunded, so they are left out.
+         *     - `cpvePaise`: `spentPaise` divided by `verified`, rounded to the
+         *       nearest paisa (halves up). Absent when nothing was verified.
+         *
+         *     Money is shown to brand users and super admins only: for a
+         *     publisher user `spentPaise` and `cpvePaise` are always absent.
+         *     `totals` adds up every row the caller may see, and its `cpvePaise`
+         *     is worked out from those totals, not averaged from the rows.
+         */
+        get: operations["getDashboardCampaignPerformance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/dashboard/earnings": {
         parameters: {
             query?: never;
@@ -1692,6 +1732,47 @@ export interface components {
              */
             sessions: number;
         };
+        CampaignPerformance: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            totals: components["schemas"]["PerformanceCounts"];
+            rows: components["schemas"]["DailyCampaignPerformance"][];
+        };
+        DailyCampaignPerformance: {
+            /** Format: date */
+            day: string;
+            publisherId: string;
+            appId: string;
+            environment: components["schemas"]["Environment"];
+            campaignId: string;
+        } & components["schemas"]["PerformanceCounts"];
+        PerformanceCounts: {
+            /** Format: int64 */
+            served: number;
+            /** Format: int64 */
+            impressions: number;
+            /** Format: int64 */
+            starts: number;
+            /**
+             * Format: int64
+             * @description Verified and not reversed since.
+             */
+            verified: number;
+            /** Format: int64 */
+            reversed: number;
+            /**
+             * Format: int64
+             * @description Absent for publisher users.
+             */
+            spentPaise?: number;
+            /**
+             * Format: int64
+             * @description Absent for publisher users and when nothing was verified.
+             */
+            cpvePaise?: number;
+        };
         SetWebhookEndpointRequest: {
             environment: components["schemas"]["Environment"];
             /**
@@ -2507,6 +2588,41 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getDashboardCampaignPerformance: {
+        parameters: {
+            query: {
+                /** @description First day, included, in the business time zone. */
+                from: components["parameters"]["SummaryFrom"];
+                /** @description Last day, included. The range may span at most the server's limit (92 days unless configured). */
+                to: components["parameters"]["SummaryTo"];
+                /** @description Only the rows of this brand's campaigns. */
+                brandId?: components["parameters"]["SummaryBrandId"];
+                publisherId?: components["parameters"]["SummaryPublisherId"];
+                appId?: components["parameters"]["SummaryAppId"];
+                campaignId?: components["parameters"]["SummaryCampaignId"];
+                environment?: components["parameters"]["SummaryEnvironment"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The caller's campaign performance, possibly no rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignPerformance"];
                 };
             };
             400: components["responses"]["BadRequest"];

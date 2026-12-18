@@ -28,11 +28,11 @@ The browser never sees the dashboard token or calls the Mobtale API directly.
 
 ## Roles and pages
 
-| Role          | Home                  | Pages now                                                                                                                                                                                                                                         | Backend routes used                                       |
-| ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `super_admin` | `/admin`              | Overview with emergency stop and clear; Campaigns list and detail with fund, approve, pause, resume, end; Brands; Publishers with apps and blocked brands; App with placements and API keys; New campaign; Users; webhook endpoint on a publisher | `/v1/admin/*`, `/v1/dashboard/*`                          |
-| `brand`       | `/brand/campaigns`    | Campaigns                                                                                                                                                                                                                                         | `/v1/dashboard/campaigns`, `/v1/dashboard/reports/events` |
-| `publisher`   | `/publisher/earnings` | Earnings                                                                                                                                                                                                                                          | `/v1/dashboard/earnings`, `/v1/dashboard/reports/events`  |
+| Role          | Home                  | Pages now                                                                                                                                                                                                                                                  | Backend routes used                                  |
+| ------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `super_admin` | `/admin`              | Overview with emergency stop and clear; Campaigns list and detail with fund, approve, pause, resume, end; Brands; Publishers with apps and blocked brands; App with placements and API keys; New campaign; Users; webhook endpoint on a publisher; Reports | `/v1/admin/*`, `/v1/dashboard/*`                     |
+| `brand`       | `/brand/campaigns`    | Campaigns, Reports                                                                                                                                                                                                                                         | `/v1/dashboard/campaigns`, `/v1/dashboard/reports/*` |
+| `publisher`   | `/publisher/earnings` | Earnings, Reports                                                                                                                                                                                                                                          | `/v1/dashboard/earnings`, `/v1/dashboard/reports/*`  |
 
 ## API contract
 
@@ -64,6 +64,21 @@ The browser never sees the dashboard token or calls the Mobtale API directly.
 7. Blocking a brand, revoking a key, disabling a user and replacing a webhook
    endpoint change what partners see, so each asks
    for confirmation like money actions do.
+
+## Reports
+
+- One `ReportsView` serves all three roles; each role's page only checks access
+  and reads the filter. The backend scopes every row to the caller's role, and
+  leaves spend and CPVE out for publishers, so the view shows money only when
+  it arrives.
+- The filter is a plain GET form (`from`, `to`, `environment`), so a report has
+  a shareable address. With no dates it shows the last
+  `MOBTALE_REPORT_DEFAULT_DAYS` days (7), today included, in the display time zone.
+- CSV export is the route handler `/reports/export`: it reads the token from the
+  cookie on the server and passes the backend's CSV through, so the browser
+  never sees the token.
+- A report the backend refuses (say, a range that is too long) or does not
+  serve yet shows as a notice; the other report still loads.
 
 ## Money and time
 
