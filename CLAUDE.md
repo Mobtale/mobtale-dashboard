@@ -36,10 +36,11 @@ npm run typecheck && npm test && npm run build
 
 1. Done: sign-in with a dashboard token, role-based navigation, Overview
    (emergency stop status), Campaigns list, Publisher earnings.
-2. Super Admin actions: emergency stop and clear (with reason), campaign
-   create, fund, approve, pause, resume, end; brands, publishers, apps,
-   placements, API credentials; dashboard users. Every action is a server
-   action that confirms first and shows the backend error code on failure.
+2. Super Admin actions. Done: emergency stop and clear (with reason), campaign
+   detail page with fund, approve, pause, resume, end. Left: campaign create;
+   brands, publishers, apps, placements, API credentials; dashboard users.
+   Every action is a server action that confirms first and shows the backend
+   error code on failure (`runBackendAction`, `outcomePath`, `readActionNotice`).
 3. Reports: daily event summaries with date range and CSV export
    (`/v1/dashboard/reports/events`), funnel (served → impressions → starts →
    verified), CPVE.

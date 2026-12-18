@@ -81,3 +81,54 @@ button {
   border: none;
   cursor: pointer;
 }
+h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+textarea {
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.form {
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+  margin-top: 16px;
+}
+.forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.confirm {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+}
+.confirm input {
+  padding: 0;
+  margin-top: 3px;
+}
+.danger-button {
+  background: var(--danger);
+}
+.notice {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.notice.success {
+  border-color: #2e7d32;
+}
+.notice.danger {
+  border-color: var(--danger);
+}

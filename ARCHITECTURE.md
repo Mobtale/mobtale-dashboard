@@ -28,18 +28,30 @@ The browser never sees the dashboard token or calls the Mobtale API directly.
 
 ## Roles and pages
 
-| Role          | Home                  | Pages now                            | Backend routes used                                       |
-| ------------- | --------------------- | ------------------------------------ | --------------------------------------------------------- |
-| `super_admin` | `/admin`              | Overview (emergency stop), Campaigns | `/v1/admin/*`, `/v1/dashboard/*`                          |
-| `brand`       | `/brand/campaigns`    | Campaigns                            | `/v1/dashboard/campaigns`, `/v1/dashboard/reports/events` |
-| `publisher`   | `/publisher/earnings` | Earnings                             | `/v1/dashboard/earnings`, `/v1/dashboard/reports/events`  |
+| Role          | Home                  | Pages now                                                                                                | Backend routes used                                       |
+| ------------- | --------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `super_admin` | `/admin`              | Overview with emergency stop and clear; Campaigns list and detail with fund, approve, pause, resume, end | `/v1/admin/*`, `/v1/dashboard/*`                          |
+| `brand`       | `/brand/campaigns`    | Campaigns                                                                                                | `/v1/dashboard/campaigns`, `/v1/dashboard/reports/events` |
+| `publisher`   | `/publisher/earnings` | Earnings                                                                                                 | `/v1/dashboard/earnings`, `/v1/dashboard/reports/events`  |
 
 ## API contract
 
 - Source of truth: `mobtale-backend/api/openapi.yaml`, copied to `api/openapi.yaml`.
 - Types generated into `src/lib/api/generated/schema.ts`; CI fails if they drift.
-- One backend call per file in `src/lib/api/`, all through `backendGet`
-  (server-only, timeout from config, errors as `ApiError`).
+- One backend call per file in `src/lib/api/`, all through `backendGet` or
+  `backendPost` over `backendRequest` (server-only, timeout from config, errors
+  as `ApiError`).
+
+## Actions
+
+1. A form posts to a server action (works without browser JavaScript).
+2. The action checks the signed-in role, the confirmation box and the input,
+   then calls the backend.
+3. It redirects back with `?done=...` or `?error=CODE&requestId=...`; the page
+   shows the matching message. Codes and request ids are pattern-checked
+   before they are shown.
+4. Funding sends an idempotency key made when the form rendered, so a double
+   submit funds once.
 
 ## Money and time
 
