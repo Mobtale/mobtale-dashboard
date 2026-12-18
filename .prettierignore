@@ -1,0 +1,5 @@
+src/lib/api/generated/
+api/openapi.yaml
+package-lock.json
+.next/
+next-env.d.ts
