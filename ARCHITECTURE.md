@@ -28,18 +28,18 @@ The browser never sees the dashboard token or calls the Mobtale API directly.
 
 ## Roles and pages
 
-| Role          | Home                  | Pages now                                                                                                | Backend routes used                                       |
-| ------------- | --------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `super_admin` | `/admin`              | Overview with emergency stop and clear; Campaigns list and detail with fund, approve, pause, resume, end | `/v1/admin/*`, `/v1/dashboard/*`                          |
-| `brand`       | `/brand/campaigns`    | Campaigns                                                                                                | `/v1/dashboard/campaigns`, `/v1/dashboard/reports/events` |
-| `publisher`   | `/publisher/earnings` | Earnings                                                                                                 | `/v1/dashboard/earnings`, `/v1/dashboard/reports/events`  |
+| Role          | Home                  | Pages now                                                                                                                                                                                   | Backend routes used                                       |
+| ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `super_admin` | `/admin`              | Overview with emergency stop and clear; Campaigns list and detail with fund, approve, pause, resume, end; Brands; Publishers with apps and blocked brands; App with placements and API keys | `/v1/admin/*`, `/v1/dashboard/*`                          |
+| `brand`       | `/brand/campaigns`    | Campaigns                                                                                                                                                                                   | `/v1/dashboard/campaigns`, `/v1/dashboard/reports/events` |
+| `publisher`   | `/publisher/earnings` | Earnings                                                                                                                                                                                    | `/v1/dashboard/earnings`, `/v1/dashboard/reports/events`  |
 
 ## API contract
 
 - Source of truth: `mobtale-backend/api/openapi.yaml`, copied to `api/openapi.yaml`.
 - Types generated into `src/lib/api/generated/schema.ts`; CI fails if they drift.
-- One backend call per file in `src/lib/api/`, all through `backendGet` or
-  `backendPost` over `backendRequest` (server-only, timeout from config, errors
+- One backend call per file in `src/lib/api/`, all through `backendGet`,
+  `backendPost`, `backendPut` or `backendDelete` over `backendRequest` (server-only, timeout from config, errors
   as `ApiError`).
 
 ## Actions
@@ -52,6 +52,12 @@ The browser never sees the dashboard token or calls the Mobtale API directly.
    before they are shown.
 4. Funding sends an idempotency key made when the form rendered, so a double
    submit funds once.
+5. Issuing an API key is the one action that does not redirect: the secret
+   comes back once through `useActionState` to the page that asked, so it never
+   lands in a URL, a log or a later page load. The list after shows only its
+   prefix.
+6. Blocking a brand and revoking a key change what partners see, so both ask
+   for confirmation like money actions do.
 
 ## Money and time
 

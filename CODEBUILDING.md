@@ -20,6 +20,7 @@ Same principles as the backend and SDK.
 | `src/lib/auth/`      | Session cookie and access checks                               |
 | `src/lib/actions/`   | Server action outcomes: run, redirect path, notice to show     |
 | `src/lib/campaigns/` | Campaign rules: allowed actions per status, id checks          |
+| `src/lib/tenants/`   | Tenant input checks (ids, names, platforms, gig types)         |
 | `src/lib/roles/`     | Role rules: home path, nav items, `canViewPath`                |
 | `src/lib/config/`    | Environment config with defaults                               |
 | `src/lib/format/`    | Display formatting (money, dates)                              |

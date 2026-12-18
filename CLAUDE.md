@@ -37,8 +37,10 @@ npm run typecheck && npm test && npm run build
 1. Done: sign-in with a dashboard token, role-based navigation, Overview
    (emergency stop status), Campaigns list, Publisher earnings.
 2. Super Admin actions. Done: emergency stop and clear (with reason), campaign
-   detail page with fund, approve, pause, resume, end. Left: campaign create;
-   brands, publishers, apps, placements, API credentials; dashboard users.
+   detail page with fund, approve, pause, resume, end; brands, publishers, a
+   publisher's apps and blocked brands, an app's placements and API keys
+   (issue shows the secret once, revoke). Left: campaign create; dashboard
+   users; webhook endpoint.
    Every action is a server action that confirms first and shows the backend
    error code on failure (`runBackendAction`, `outcomePath`, `readActionNotice`).
 3. Reports: daily event summaries with date range and CSV export

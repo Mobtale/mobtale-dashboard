@@ -85,7 +85,8 @@ h2 {
   font-size: 1.1rem;
   margin: 0;
 }
-textarea {
+textarea,
+select {
   font: inherit;
   padding: 8px 12px;
   border-radius: var(--radius);
@@ -131,4 +132,17 @@ textarea {
 }
 .notice.danger {
   border-color: var(--danger);
+}
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 6px;
+}
+h2 + table,
+h2 + .label {
+  margin-top: 8px;
+}
+main > h2 {
+  margin-top: 24px;
 }

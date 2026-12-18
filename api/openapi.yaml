@@ -1049,6 +1049,38 @@ paths:
           $ref: "#/components/responses/AuditUnavailable"
         "500":
           $ref: "#/components/responses/InternalError"
+    get:
+      tags: [admin]
+      operationId: listBrands
+      summary: List advertiser brands
+      security:
+        - adminToken: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: after
+          in: query
+          description: "`nextAfter` from the previous page."
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page, in id order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBrandPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
 
   /v1/admin/publishers:
     post:
@@ -1078,6 +1110,38 @@ paths:
           $ref: "#/components/responses/AdminForbidden"
         "503":
           $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    get:
+      tags: [admin]
+      operationId: listPublishers
+      summary: List publishers
+      security:
+        - adminToken: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: after
+          in: query
+          description: "`nextAfter` from the previous page."
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page, in id order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublisherPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -1111,6 +1175,29 @@ paths:
           $ref: "#/components/responses/AdminForbidden"
         "503":
           $ref: "#/components/responses/AuditUnavailable"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    get:
+      tags: [admin]
+      operationId: listPublisherApps
+      summary: List a publisher's apps
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/PublisherId"
+      responses:
+        "200":
+          description: Apps, oldest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppList"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -1233,6 +1320,29 @@ paths:
           $ref: "#/components/responses/NotFound"
         "500":
           $ref: "#/components/responses/InternalError"
+    get:
+      tags: [admin]
+      operationId: listAppPlacements
+      summary: List an app's placements
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/AppId"
+      responses:
+        "200":
+          description: Placements, oldest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPlacementList"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
 
   /v1/admin/apps/{appId}/api-credentials:
     post:
@@ -1265,6 +1375,30 @@ paths:
           $ref: "#/components/responses/AdminForbidden"
         "503":
           $ref: "#/components/responses/AuditUnavailable"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    get:
+      tags: [admin]
+      operationId: listApiCredentials
+      summary: List an app's API credentials, revoked ones too
+      description: Secrets are never returned; `secretPrefix` tells them apart.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/AppId"
+      responses:
+        "200":
+          description: Credentials, oldest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiCredentialList"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -2265,6 +2399,57 @@ components:
         revokedAt:
           type: string
           format: date-time
+
+    AdminBrandPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminBrand"
+        nextAfter:
+          type: string
+          description: Absent on the last page.
+
+    PublisherPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Publisher"
+        nextAfter:
+          type: string
+          description: Absent on the last page.
+
+    AppList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/App"
+
+    AdminPlacementList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminPlacement"
+
+    ApiCredentialList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApiCredential"
 
     IssuedApiCredential:
       allOf:

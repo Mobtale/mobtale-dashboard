@@ -4,6 +4,11 @@ import { readActionNotice } from "./read-action-notice";
 it.each([
   [{}, undefined],
   [{ done: "funded" }, { tone: "success", text: "The campaign is funded." }],
+  [
+    { done: "keyRevoked" },
+    { tone: "success", text: "The API key is revoked. Apps still using it get errors from now on." },
+  ],
+  [{ error: "INVALID_NAME" }, { tone: "danger", text: "Give a name of 1 to 120 characters. (INVALID_NAME)" }],
   [{ done: "toString" }, undefined],
   [{ done: "nonsense" }, undefined],
   [
