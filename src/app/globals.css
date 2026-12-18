@@ -146,3 +146,6 @@ h2 + .label {
 main > h2 {
   margin-top: 24px;
 }
+.form.wide {
+  max-width: 720px;
+}

@@ -47,6 +47,9 @@ Server-only modules import `"server-only"` so they can never be bundled for the 
   The page shows the result with `readActionNotice`. Every mutation that moves
   money or stops delivery asks for confirmation first (`ConfirmField`, checked
   again on the server with `isConfirmed`).
+- An action that returns a secret uses `useActionState` with `SecretOnceState`
+  and shows it with `SecretOnceNotice`; never redirect with a secret or log it.
+  A long form that should keep its values on failure returns a `FormState`.
 - Money a person types is parsed with `parseRupeesToPaise` (text, not floats).
   Anything that moves money sends an idempotency key made when the form renders.
 - Every backend error is an `ApiError` with the backend's `code` and

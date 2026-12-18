@@ -17,6 +17,8 @@ const doneMessages: Record<ActionDone, string> = {
   brandBlocked: "That brand's gigs won't show in this publisher's apps.",
   brandUnblocked: "That brand's gigs can show in this publisher's apps again.",
   keyRevoked: "The API key is revoked. Apps still using it get errors from now on.",
+  campaignCreated: "The campaign is saved as a draft. Fund it, then approve it.",
+  userDisabled: "The user's token stopped working.",
 };
 
 const errorHints: Record<string, string> = {
@@ -28,6 +30,20 @@ const errorHints: Record<string, string> = {
   INVALID_GIG_TYPES: "Tick at least one gig type.",
   INVALID_ENVIRONMENT: "Pick sandbox or live.",
   INVALID_BRAND: "Pick a brand from the list.",
+  INVALID_PUBLISHER: "Pick a publisher from the list.",
+  INVALID_ROLE: "Pick a role.",
+  INVALID_USER_NAME: "Give a name of 1 to 100 characters.",
+  INVALID_PRICE: "Enter the price per view in rupees, with at most two decimals.",
+  INVALID_REWARD: "Enter the reward as a whole number of credits.",
+  INVALID_DAILY_BUDGET: "Leave the daily cap empty or enter rupees, with at most two decimals.",
+  INVALID_START: "Pick when the campaign starts.",
+  INVALID_END: "Leave the end empty or pick a valid date and time.",
+  INVALID_PLACEMENTS: "Tick at least one placement.",
+  INVALID_CREATIVE:
+    "The video needs a length in seconds, an https thumbnail and 1 to 5 https renditions with different heights.",
+  INVALID_POLL: "The poll needs a question, 2 to 6 different options and a time limit of at most 300 seconds.",
+  INVALID_URL: "Enter an https address.",
+  WEBHOOKS_OFF: "Webhooks are switched off on this API, so nothing changed. Set its webhook signing key first.",
   NETWORK_ERROR: "The API didn't answer. Nothing may have changed; reload to check.",
   AUDIT_UNAVAILABLE: "The audit log is down, so nothing changed. Try again shortly.",
   CAMPAIGN_STATE_CONFLICT: "The campaign's status doesn't allow that. Reload to see where it stands.",

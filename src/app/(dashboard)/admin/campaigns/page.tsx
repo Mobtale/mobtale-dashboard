@@ -13,6 +13,9 @@ export default async function AdminCampaignsPage({ searchParams }: { searchParam
   return (
     <>
       <h1>Campaigns</h1>
+      <p>
+        <Link href="/admin/campaigns/new">New campaign</Link>
+      </p>
       {page.items.length === 0 ? (
         <p className="label">No campaigns yet.</p>
       ) : (

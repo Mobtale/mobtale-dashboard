@@ -4,6 +4,7 @@ import { ActionNoticeBanner } from "@/components/action-notice-banner";
 import { BlockBrandForm } from "@/components/block-brand-form";
 import { BlockedBrandsTable } from "@/components/blocked-brands-table";
 import { CreateAppForm } from "@/components/create-app-form";
+import { SetWebhookEndpointForm } from "@/components/set-webhook-endpoint-form";
 import type { ActionSearchParams } from "@/lib/actions/action-search-params";
 import { readActionNotice } from "@/lib/actions/read-action-notice";
 import { ApiError } from "@/lib/api/api-error";
@@ -73,6 +74,7 @@ export default async function AdminPublisherPage({
       <div className="forms">
         <CreateAppForm publisherId={publisherId} />
         <BlockBrandForm publisherId={publisherId} brands={blockableBrands(brands, blocked.brandIds)} />
+        <SetWebhookEndpointForm publisherId={publisherId} />
       </div>
     </>
   );
