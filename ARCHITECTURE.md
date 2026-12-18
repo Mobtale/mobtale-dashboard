@@ -28,11 +28,11 @@ The browser never sees the dashboard token or calls the Mobtale API directly.
 
 ## Roles and pages
 
-| Role          | Home                  | Pages now                                                                                                                                                                                   | Backend routes used                                       |
-| ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `super_admin` | `/admin`              | Overview with emergency stop and clear; Campaigns list and detail with fund, approve, pause, resume, end; Brands; Publishers with apps and blocked brands; App with placements and API keys | `/v1/admin/*`, `/v1/dashboard/*`                          |
-| `brand`       | `/brand/campaigns`    | Campaigns                                                                                                                                                                                   | `/v1/dashboard/campaigns`, `/v1/dashboard/reports/events` |
-| `publisher`   | `/publisher/earnings` | Earnings                                                                                                                                                                                    | `/v1/dashboard/earnings`, `/v1/dashboard/reports/events`  |
+| Role          | Home                  | Pages now                                                                                                                                                                                                                                         | Backend routes used                                       |
+| ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `super_admin` | `/admin`              | Overview with emergency stop and clear; Campaigns list and detail with fund, approve, pause, resume, end; Brands; Publishers with apps and blocked brands; App with placements and API keys; New campaign; Users; webhook endpoint on a publisher | `/v1/admin/*`, `/v1/dashboard/*`                          |
+| `brand`       | `/brand/campaigns`    | Campaigns                                                                                                                                                                                                                                         | `/v1/dashboard/campaigns`, `/v1/dashboard/reports/events` |
+| `publisher`   | `/publisher/earnings` | Earnings                                                                                                                                                                                                                                          | `/v1/dashboard/earnings`, `/v1/dashboard/reports/events`  |
 
 ## API contract
 
@@ -52,11 +52,17 @@ The browser never sees the dashboard token or calls the Mobtale API directly.
    before they are shown.
 4. Funding sends an idempotency key made when the form rendered, so a double
    submit funds once.
-5. Issuing an API key is the one action that does not redirect: the secret
-   comes back once through `useActionState` to the page that asked, so it never
-   lands in a URL, a log or a later page load. The list after shows only its
+5. Three actions return a secret and do not redirect: issuing an API key,
+   adding a dashboard user and setting a webhook endpoint. The secret comes back
+   once as a `SecretOnceState` through `useActionState` to the page that asked,
+   so it never lands in a URL, a log or a later page load. Lists show only a
    prefix.
-6. Blocking a brand and revoking a key change what partners see, so both ask
+6. Creating a campaign also uses `useActionState`, with a `FormState` that
+   carries what was typed back on a failed check, and redirects to the new
+   campaign on success. Times are typed in the display time zone
+   (`displayTimeZone`) and sent as ISO instants (`zonedLocalToIso`).
+7. Blocking a brand, revoking a key, disabling a user and replacing a webhook
+   endpoint change what partners see, so each asks
    for confirmation like money actions do.
 
 ## Money and time

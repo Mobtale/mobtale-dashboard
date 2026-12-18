@@ -7,6 +7,7 @@ const navItems: Record<DashboardRole, NavItem[]> = {
     { label: "Campaigns", href: "/admin/campaigns" },
     { label: "Brands", href: "/admin/brands" },
     { label: "Publishers", href: "/admin/publishers" },
+    { label: "Users", href: "/admin/users" },
   ],
   brand: [{ label: "Campaigns", href: "/brand/campaigns" }],
   publisher: [{ label: "Earnings", href: "/publisher/earnings" }],
