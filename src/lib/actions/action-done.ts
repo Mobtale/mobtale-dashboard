@@ -1,1 +1,15 @@
-export type ActionDone = "stopped" | "cleared" | "funded" | "approved" | "paused" | "resumed" | "ended";
+export type ActionDone =
+  | "stopped"
+  | "cleared"
+  | "funded"
+  | "approved"
+  | "paused"
+  | "resumed"
+  | "ended"
+  | "brandCreated"
+  | "publisherCreated"
+  | "appCreated"
+  | "placementCreated"
+  | "brandBlocked"
+  | "brandUnblocked"
+  | "keyRevoked";

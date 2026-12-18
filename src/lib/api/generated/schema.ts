@@ -602,7 +602,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List advertiser brands */
+        get: operations["listBrands"];
         put?: never;
         /** Add an advertiser brand */
         post: operations["createBrand"];
@@ -619,7 +620,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List publishers */
+        get: operations["listPublishers"];
         put?: never;
         /** Add a publisher (the company whose apps show gigs) */
         post: operations["createPublisher"];
@@ -636,7 +638,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List a publisher's apps */
+        get: operations["listPublisherApps"];
         put?: never;
         /** Add an app to a publisher */
         post: operations["createApp"];
@@ -695,7 +698,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List an app's placements */
+        get: operations["listAppPlacements"];
         put?: never;
         /** Add a placement (a spot in the app where gigs show) */
         post: operations["createPlacement"];
@@ -712,7 +716,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List an app's API credentials, revoked ones too
+         * @description Secrets are never returned; `secretPrefix` tells them apart.
+         */
+        get: operations["listApiCredentials"];
         put?: never;
         /**
          * Issue an API secret for an app and environment
@@ -1143,6 +1151,25 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             revokedAt?: string;
+        };
+        AdminBrandPage: {
+            items: components["schemas"]["AdminBrand"][];
+            /** @description Absent on the last page. */
+            nextAfter?: string;
+        };
+        PublisherPage: {
+            items: components["schemas"]["Publisher"][];
+            /** @description Absent on the last page. */
+            nextAfter?: string;
+        };
+        AppList: {
+            items: components["schemas"]["App"][];
+        };
+        AdminPlacementList: {
+            items: components["schemas"]["AdminPlacement"][];
+        };
+        ApiCredentialList: {
+            items: components["schemas"]["ApiCredential"][];
         };
         IssuedApiCredential: components["schemas"]["ApiCredential"] & {
             /** @description The full secret. Returned once and never again. */
@@ -2712,6 +2739,34 @@ export interface operations {
             503: components["responses"]["AuditUnavailable"];
         };
     };
+    listBrands: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description `nextAfter` from the previous page. */
+                after?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page, in id order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBrandPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     createBrand: {
         parameters: {
             query?: never;
@@ -2741,6 +2796,34 @@ export interface operations {
             503: components["responses"]["AuditUnavailable"];
         };
     };
+    listPublishers: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description `nextAfter` from the previous page. */
+                after?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page, in id order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublisherPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     createPublisher: {
         parameters: {
             query?: never;
@@ -2768,6 +2851,32 @@ export interface operations {
             403: components["responses"]["AdminForbidden"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    listPublisherApps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publisherId: components["parameters"]["PublisherId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Apps, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppList"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
         };
     };
     createApp: {
@@ -2884,6 +2993,32 @@ export interface operations {
             503: components["responses"]["AuditUnavailable"];
         };
     };
+    listAppPlacements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appId: components["parameters"]["AppId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Placements, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPlacementList"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     createPlacement: {
         parameters: {
             query?: never;
@@ -2914,6 +3049,32 @@ export interface operations {
             404: components["responses"]["NotFound"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    listApiCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appId: components["parameters"]["AppId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Credentials, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiCredentialList"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
         };
     };
     issueApiCredential: {

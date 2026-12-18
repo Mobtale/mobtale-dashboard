@@ -3,7 +3,7 @@ import { canViewPath } from "./can-view-path";
 import { navItemsForRole } from "./nav-items-for-role";
 
 it.each([
-  ["super_admin", ["/admin", "/admin/campaigns"]],
+  ["super_admin", ["/admin", "/admin/campaigns", "/admin/brands", "/admin/publishers"]],
   ["brand", ["/brand/campaigns"]],
   ["publisher", ["/publisher/earnings"]],
 ] as const)("%s sees %j, all of which it may open", (role, expected) => {

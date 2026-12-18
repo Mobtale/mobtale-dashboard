@@ -5,6 +5,8 @@ const navItems: Record<DashboardRole, NavItem[]> = {
   super_admin: [
     { label: "Overview", href: "/admin" },
     { label: "Campaigns", href: "/admin/campaigns" },
+    { label: "Brands", href: "/admin/brands" },
+    { label: "Publishers", href: "/admin/publishers" },
   ],
   brand: [{ label: "Campaigns", href: "/brand/campaigns" }],
   publisher: [{ label: "Earnings", href: "/publisher/earnings" }],
