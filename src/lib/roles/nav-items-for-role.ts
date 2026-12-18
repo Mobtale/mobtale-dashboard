@@ -8,9 +8,16 @@ const navItems: Record<DashboardRole, NavItem[]> = {
     { label: "Brands", href: "/admin/brands" },
     { label: "Publishers", href: "/admin/publishers" },
     { label: "Users", href: "/admin/users" },
+    { label: "Reports", href: "/admin/reports" },
   ],
-  brand: [{ label: "Campaigns", href: "/brand/campaigns" }],
-  publisher: [{ label: "Earnings", href: "/publisher/earnings" }],
+  brand: [
+    { label: "Campaigns", href: "/brand/campaigns" },
+    { label: "Reports", href: "/brand/reports" },
+  ],
+  publisher: [
+    { label: "Earnings", href: "/publisher/earnings" },
+    { label: "Reports", href: "/publisher/reports" },
+  ],
 };
 
 export function navItemsForRole(role: DashboardRole): NavItem[] {
