@@ -4,7 +4,7 @@ import type { NavItem } from "./nav-item";
 const navItems: Record<DashboardRole, NavItem[]> = {
   super_admin: [
     { label: "Overview", href: "/admin" },
-    { label: "Campaigns", href: "/brand/campaigns" },
+    { label: "Campaigns", href: "/admin/campaigns" },
   ],
   brand: [{ label: "Campaigns", href: "/brand/campaigns" }],
   publisher: [{ label: "Earnings", href: "/publisher/earnings" }],

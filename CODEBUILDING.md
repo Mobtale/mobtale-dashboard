@@ -12,15 +12,17 @@ Same principles as the backend and SDK.
 
 ## 2. Layout
 
-| Folder            | Holds                                                          |
-| ----------------- | -------------------------------------------------------------- |
-| `src/app/`        | Routes, layouts, server actions (`sign-in.ts`)                 |
-| `src/components/` | Reusable UI components                                         |
-| `src/lib/api/`    | One backend call per file, `types/` aliases of generated types |
-| `src/lib/auth/`   | Session cookie and access checks                               |
-| `src/lib/roles/`  | Role rules: home path, nav items, `canViewPath`                |
-| `src/lib/config/` | Environment config with defaults                               |
-| `src/lib/format/` | Display formatting (money, dates)                              |
+| Folder               | Holds                                                          |
+| -------------------- | -------------------------------------------------------------- |
+| `src/app/`           | Routes, layouts, server actions (`sign-in.ts`)                 |
+| `src/components/`    | Reusable UI components                                         |
+| `src/lib/api/`       | One backend call per file, `types/` aliases of generated types |
+| `src/lib/auth/`      | Session cookie and access checks                               |
+| `src/lib/actions/`   | Server action outcomes: run, redirect path, notice to show     |
+| `src/lib/campaigns/` | Campaign rules: allowed actions per status, id checks          |
+| `src/lib/roles/`     | Role rules: home path, nav items, `canViewPath`                |
+| `src/lib/config/`    | Environment config with defaults                               |
+| `src/lib/format/`    | Display formatting (money, dates)                              |
 
 Server-only modules import `"server-only"` so they can never be bundled for the browser.
 
@@ -39,9 +41,13 @@ Server-only modules import `"server-only"` so they can never be bundled for the 
 
 - Server Components by default; `"use client"` only for interactivity.
 - Data loads on the server with the user's token; nothing sensitive in client props.
-- Mutations are server actions that call the backend, then `redirect` or
-  `revalidatePath`. Every mutation that moves money or stops delivery asks for
-  confirmation first.
+- Mutations are server actions in `src/app/(dashboard)/admin/actions/` that
+  call the backend through `runBackendAction`, then `redirect(outcomePath(...))`.
+  The page shows the result with `readActionNotice`. Every mutation that moves
+  money or stops delivery asks for confirmation first (`ConfirmField`, checked
+  again on the server with `isConfirmed`).
+- Money a person types is parsed with `parseRupeesToPaise` (text, not floats).
+  Anything that moves money sends an idempotency key made when the form renders.
 - Every backend error is an `ApiError` with the backend's `code` and
   `requestId`; show the code and request id, never a stack trace.
 - `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` stay on. No `any`.
