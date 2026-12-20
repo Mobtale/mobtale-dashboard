@@ -1,6 +1,7 @@
 import { requirePathAccess } from "@/lib/auth/require-path-access";
 import { listDashboardCampaigns } from "@/lib/api/list-dashboard-campaigns";
 import { requireSignedInActor } from "@/lib/auth/require-signed-in-actor";
+import { campaignStatusLabel } from "@/lib/campaigns/campaign-status-label";
 import { formatPaise } from "@/lib/format/format-paise";
 
 export default async function CampaignsPage() {
@@ -29,7 +30,7 @@ export default async function CampaignsPage() {
             {page.items.map((campaign) => (
               <tr key={campaign.campaignId}>
                 <td>{campaign.name}</td>
-                <td>{campaign.status}</td>
+                <td>{campaignStatusLabel(campaign)}</td>
                 <td>{campaign.servingNow ? "Yes" : "No"}</td>
                 <td>{formatPaise(campaign.pricePaise)}</td>
                 <td>{formatPaise(campaign.budgetPaise)}</td>

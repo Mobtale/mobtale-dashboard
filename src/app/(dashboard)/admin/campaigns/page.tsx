@@ -3,6 +3,7 @@ import { listAdminCampaigns } from "@/lib/api/list-admin-campaigns";
 import { listAllBrands } from "@/lib/api/list-all-brands";
 import { requirePathAccess } from "@/lib/auth/require-path-access";
 import { requireSignedInActor } from "@/lib/auth/require-signed-in-actor";
+import { campaignStatusLabel } from "@/lib/campaigns/campaign-status-label";
 import { formatPaise } from "@/lib/format/format-paise";
 import { nameOrId } from "@/lib/format/name-or-id";
 
@@ -41,7 +42,7 @@ export default async function AdminCampaignsPage({ searchParams }: { searchParam
                   <Link href={`/admin/campaigns/${encodeURIComponent(campaign.campaignId)}`}>{campaign.name}</Link>
                 </td>
                 <td title={campaign.brandId}>{nameOrId(brandNames.get(campaign.brandId), campaign.brandId)}</td>
-                <td>{campaign.status}</td>
+                <td>{campaignStatusLabel(campaign)}</td>
                 <td>{campaign.servingNow ? "Yes" : "No"}</td>
                 <td>{formatPaise(campaign.pricePaise)}</td>
                 <td>{formatPaise(campaign.budgetPaise)}</td>
