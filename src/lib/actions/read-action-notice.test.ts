@@ -8,6 +8,7 @@ it.each([
     { done: "keyRevoked" },
     { tone: "success", text: "The API key is revoked. Apps still using it get errors from now on." },
   ],
+  [{ done: "ownBrandUnblocked" }, { tone: "success", text: "That brand's gigs can show in your apps again." }],
   [{ error: "INVALID_NAME" }, { tone: "danger", text: "Give a name of 1 to 120 characters. (INVALID_NAME)" }],
   [{ done: "toString" }, undefined],
   [{ done: "nonsense" }, undefined],

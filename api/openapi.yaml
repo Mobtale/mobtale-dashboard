@@ -845,6 +845,230 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /v1/dashboard/payouts:
+    get:
+      tags: [admin]
+      operationId: listDashboardPayouts
+      summary: Payouts Mobtale recorded to the caller's publisher, newest first
+      description: |
+        Publisher users only, for their own publisher. Other roles get
+        `FORBIDDEN`.
+      security:
+        - adminToken: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page of payouts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutHistoryPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/brands:
+    get:
+      tags: [admin]
+      operationId: listDashboardBrands
+      summary: Every brand's id and name, so a publisher can pick ones to block
+      description: |
+        Publisher users only. Names and ids, sorted by id; nothing about a
+        brand's campaigns or money.
+      security:
+        - adminToken: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: after
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page of brands
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandChoicePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/blocked-brands:
+    get:
+      tags: [admin]
+      operationId: listDashboardBlockedBrands
+      summary: Brands the caller's publisher does not want shown in its apps
+      description: Publisher users only, for their own publisher.
+      security:
+        - adminToken: []
+      responses:
+        "200":
+          description: Blocked brands, sorted by name
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublisherBlockedBrands"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/blocked-brands/{brandId}:
+    put:
+      tags: [admin]
+      operationId: blockDashboardBrand
+      summary: Keep a brand's gigs out of the caller's publisher's apps
+      description: |
+        Publisher users only, for their own publisher. Takes effect on the
+        next ad request. Blocking a brand that is already blocked changes
+        nothing.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+      responses:
+        "200":
+          description: Blocked brands after the change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublisherBlockedBrands"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags: [admin]
+      operationId: unblockDashboardBrand
+      summary: Let a brand's gigs back into the caller's publisher's apps
+      description: |
+        Publisher users only, for their own publisher. Unblocking a brand
+        that is not blocked changes nothing.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+      responses:
+        "200":
+          description: Blocked brands after the change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublisherBlockedBrands"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/webhook-endpoints:
+    get:
+      tags: [admin]
+      operationId: listDashboardWebhookEndpoints
+      summary: Where the caller's publisher's webhooks go, per environment
+      description: |
+        Publisher users only, for their own publisher. One item for each
+        environment that has an endpoint, without signing secrets. Only
+        served when webhooks are on; otherwise 404.
+      security:
+        - adminToken: []
+      responses:
+        "200":
+          description: The endpoints set now
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookEndpointList"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/webhook-endpoints/{environment}:
+    put:
+      tags: [admin]
+      operationId: setDashboardWebhookEndpoint
+      summary: Point the caller's publisher's webhooks for one environment at a URL
+      description: |
+        Publisher users only, for their own publisher. Works like
+        `PUT /v1/partner/webhook-endpoint`: webhooks not yet sent go to the
+        new URL, and a new `signingSecret` is shown in this response only,
+        so the old one stops working. Only served when webhooks are on;
+        otherwise 404.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/EnvironmentPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetPartnerWebhookEndpointRequest"
+      responses:
+        "200":
+          description: Endpoint set; `signingSecret` is shown only now
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssuedWebhookEndpoint"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/admin/dashboard-users:
     post:
       tags: [admin]
@@ -2056,6 +2280,12 @@ components:
       required: true
       schema:
         type: string
+    EnvironmentPath:
+      name: environment
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/Environment"
     BrandId:
       name: brandId
       in: path
@@ -2837,6 +3067,85 @@ components:
           type: integer
           format: int64
           description: Everything recorded as paid out so far.
+
+    PayoutHistoryPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutRecord"
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+
+    PayoutRecord:
+      type: object
+      required: [payoutId, payoutRef, amountPaise, createdAt]
+      properties:
+        payoutId:
+          type: string
+        payoutRef:
+          type: string
+          description: The publisher's reference for the transfer, such as a bank or UPI reference.
+        amountPaise:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+
+    BrandChoicePage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BrandChoice"
+        nextAfter:
+          type: string
+          description: Absent on the last page.
+
+    BrandChoice:
+      type: object
+      required: [brandId, name]
+      properties:
+        brandId:
+          type: string
+        name:
+          type: string
+
+    PublisherBlockedBrands:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublisherBlockedBrand"
+
+    PublisherBlockedBrand:
+      type: object
+      required: [brandId, name, blockedAt]
+      properties:
+        brandId:
+          type: string
+        name:
+          type: string
+        blockedAt:
+          type: string
+          format: date-time
+
+    WebhookEndpointList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/WebhookEndpoint"
 
     FundCampaignRequest:
       type: object

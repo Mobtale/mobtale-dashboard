@@ -526,6 +526,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/dashboard/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Payouts Mobtale recorded to the caller's publisher, newest first
+         * @description Publisher users only, for their own publisher. Other roles get
+         *     `FORBIDDEN`.
+         */
+        get: operations["listDashboardPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every brand's id and name, so a publisher can pick ones to block
+         * @description Publisher users only. Names and ids, sorted by id; nothing about a
+         *     brand's campaigns or money.
+         */
+        get: operations["listDashboardBrands"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/blocked-brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Brands the caller's publisher does not want shown in its apps
+         * @description Publisher users only, for their own publisher.
+         */
+        get: operations["listDashboardBlockedBrands"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/blocked-brands/{brandId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Keep a brand's gigs out of the caller's publisher's apps
+         * @description Publisher users only, for their own publisher. Takes effect on the
+         *     next ad request. Blocking a brand that is already blocked changes
+         *     nothing.
+         */
+        put: operations["blockDashboardBrand"];
+        post?: never;
+        /**
+         * Let a brand's gigs back into the caller's publisher's apps
+         * @description Publisher users only, for their own publisher. Unblocking a brand
+         *     that is not blocked changes nothing.
+         */
+        delete: operations["unblockDashboardBrand"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/webhook-endpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where the caller's publisher's webhooks go, per environment
+         * @description Publisher users only, for their own publisher. One item for each
+         *     environment that has an endpoint, without signing secrets. Only
+         *     served when webhooks are on; otherwise 404.
+         */
+        get: operations["listDashboardWebhookEndpoints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/webhook-endpoints/{environment}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Point the caller's publisher's webhooks for one environment at a URL
+         * @description Publisher users only, for their own publisher. Works like
+         *     `PUT /v1/partner/webhook-endpoint`: webhooks not yet sent go to the
+         *     new URL, and a new `signingSecret` is shown in this response only,
+         *     so the old one stops working. Only served when webhooks are on;
+         *     otherwise 404.
+         */
+        put: operations["setDashboardWebhookEndpoint"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/dashboard-users": {
         parameters: {
             query?: never;
@@ -1399,6 +1534,41 @@ export interface components {
              */
             paidOutPaise: number;
         };
+        PayoutHistoryPage: {
+            items: components["schemas"]["PayoutRecord"][];
+            /** @description Absent on the last page. */
+            nextCursor?: string;
+        };
+        PayoutRecord: {
+            payoutId: string;
+            /** @description The publisher's reference for the transfer, such as a bank or UPI reference. */
+            payoutRef: string;
+            /** Format: int64 */
+            amountPaise: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        BrandChoicePage: {
+            items: components["schemas"]["BrandChoice"][];
+            /** @description Absent on the last page. */
+            nextAfter?: string;
+        };
+        BrandChoice: {
+            brandId: string;
+            name: string;
+        };
+        PublisherBlockedBrands: {
+            items: components["schemas"]["PublisherBlockedBrand"][];
+        };
+        PublisherBlockedBrand: {
+            brandId: string;
+            name: string;
+            /** Format: date-time */
+            blockedAt: string;
+        };
+        WebhookEndpointList: {
+            items: components["schemas"]["WebhookEndpoint"][];
+        };
         FundCampaignRequest: {
             /** Format: int64 */
             amountPaise: number;
@@ -1971,6 +2141,7 @@ export interface components {
         SummaryCampaignId: string;
         SummaryEnvironment: components["schemas"]["Environment"];
         PublisherId: string;
+        EnvironmentPath: components["schemas"]["Environment"];
         BrandId: string;
         AppId: string;
         CampaignId: string;
@@ -2653,6 +2824,193 @@ export interface operations {
             403: components["responses"]["AdminForbidden"];
             404: components["responses"]["NotFound"];
             500: components["responses"]["InternalError"];
+        };
+    };
+    listDashboardPayouts: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of payouts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutHistoryPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listDashboardBrands: {
+        parameters: {
+            query?: {
+                limit?: number;
+                after?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of brands */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandChoicePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listDashboardBlockedBrands: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Blocked brands, sorted by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublisherBlockedBrands"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    blockDashboardBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Blocked brands after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublisherBlockedBrands"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    unblockDashboardBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Blocked brands after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublisherBlockedBrands"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    listDashboardWebhookEndpoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The endpoints set now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookEndpointList"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    setDashboardWebhookEndpoint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                environment: components["parameters"]["EnvironmentPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPartnerWebhookEndpointRequest"];
+            };
+        };
+        responses: {
+            /** @description Endpoint set; `signingSecret` is shown only now */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedWebhookEndpoint"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
         };
     };
     listDashboardUsers: {

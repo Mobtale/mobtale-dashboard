@@ -1,5 +1,6 @@
-import type { AdminBrand } from "../api/types/admin-brand";
-
-export function blockableBrands(brands: AdminBrand[], blockedBrandIds: string[]): AdminBrand[] {
+export function blockableBrands<Brand extends { brandId: string }>(
+  brands: Brand[],
+  blockedBrandIds: string[],
+): Brand[] {
   return brands.filter((brand) => !blockedBrandIds.includes(brand.brandId));
 }
