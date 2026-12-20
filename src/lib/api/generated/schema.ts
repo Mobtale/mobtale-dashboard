@@ -1885,9 +1885,13 @@ export interface components {
             day: string;
             publisherId: string;
             appId: string;
+            /** @description The app's name, for showing in place of its id. */
+            appName: string;
             environment: components["schemas"]["Environment"];
             /** @description Absent for events not linked to a delivery. */
             campaignId?: string;
+            /** @description The campaign's name; present exactly when campaignId is. */
+            campaignName?: string;
             name: components["schemas"]["SdkEventName"];
             /** Format: int64 */
             events: number;
@@ -1915,8 +1919,12 @@ export interface components {
             day: string;
             publisherId: string;
             appId: string;
+            /** @description The app's name, for showing in place of its id. */
+            appName: string;
             environment: components["schemas"]["Environment"];
             campaignId: string;
+            /** @description The campaign's name, for showing in place of its id. */
+            campaignName: string;
         } & components["schemas"]["PerformanceCounts"];
         PerformanceCounts: {
             /** Format: int64 */

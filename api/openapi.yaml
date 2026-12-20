@@ -3701,7 +3701,7 @@ components:
 
     EventSummary:
       type: object
-      required: [day, publisherId, appId, environment, name, events, users, sessions]
+      required: [day, publisherId, appId, appName, environment, name, events, users, sessions]
       properties:
         day:
           type: string
@@ -3710,11 +3710,17 @@ components:
           type: string
         appId:
           type: string
+        appName:
+          type: string
+          description: The app's name, for showing in place of its id.
         environment:
           $ref: "#/components/schemas/Environment"
         campaignId:
           type: string
           description: Absent for events not linked to a delivery.
+        campaignName:
+          type: string
+          description: The campaign's name; present exactly when campaignId is.
         name:
           $ref: "#/components/schemas/SdkEventName"
         events:
@@ -3752,7 +3758,7 @@ components:
     DailyCampaignPerformance:
       allOf:
         - type: object
-          required: [day, publisherId, appId, environment, campaignId]
+          required: [day, publisherId, appId, appName, environment, campaignId, campaignName]
           properties:
             day:
               type: string
@@ -3761,10 +3767,16 @@ components:
               type: string
             appId:
               type: string
+            appName:
+              type: string
+              description: The app's name, for showing in place of its id.
             environment:
               $ref: "#/components/schemas/Environment"
             campaignId:
               type: string
+            campaignName:
+              type: string
+              description: The campaign's name, for showing in place of its id.
         - $ref: "#/components/schemas/PerformanceCounts"
 
     PerformanceCounts:
