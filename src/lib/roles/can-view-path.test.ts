@@ -4,7 +4,9 @@ import { canViewPath } from "./can-view-path";
 describe("canViewPath", () => {
   it.each([
     ["super_admin", "/admin", true],
-    ["super_admin", "/publisher/earnings", true],
+    ["super_admin", "/publisher/earnings", false],
+    ["super_admin", "/publisher/webhooks", false],
+    ["super_admin", "/brand/campaigns", true],
     ["brand", "/brand/campaigns", true],
     ["brand", "/admin", false],
     ["brand", "/publisher/earnings", false],
