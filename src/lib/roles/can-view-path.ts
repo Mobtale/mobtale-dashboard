@@ -1,7 +1,9 @@
 import type { DashboardRole } from "../api/types/dashboard-role";
 
+// Publisher pages read the signed-in user's own publisher, which a Super Admin
+// doesn't have, so a Super Admin sees publishers through /admin instead.
 const allowedPrefixes: Record<DashboardRole, string[]> = {
-  super_admin: ["/admin", "/brand", "/publisher"],
+  super_admin: ["/admin", "/brand"],
   brand: ["/brand"],
   publisher: ["/publisher"],
 };
