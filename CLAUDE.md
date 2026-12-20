@@ -48,8 +48,8 @@ npm run typecheck && npm test && npm run build
    `/publisher/reports`): date range and environment filter, campaign funnel
    (served → impressions → starts → verified, reversed) with spend and CPVE
    from `/v1/dashboard/reports/performance`, daily event summaries, and CSV
-   export through `/reports/export`. Still to do: campaign and app names
-   instead of ids.
+   export through `/reports/export`. Rows show campaign and app names (ids on
+   hover); the CSV keeps ids.
 4. Publisher. Done: payout history on Earnings (paged by `cursor`), blocked
    brands (block or unblock), webhook endpoint per environment (signing secret
    shown once). Still to do: retention (once the backend exposes it).

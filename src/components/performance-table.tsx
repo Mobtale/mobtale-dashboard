@@ -1,5 +1,6 @@
 import type { CampaignPerformance } from "@/lib/api/types/campaign-performance";
 import { formatPaise } from "@/lib/format/format-paise";
+import { nameOrId } from "@/lib/format/name-or-id";
 
 export function PerformanceTable({ report }: { report: CampaignPerformance }) {
   if (report.rows.length === 0) return <p className="label">No campaign activity in these dates.</p>;
@@ -25,8 +26,8 @@ export function PerformanceTable({ report }: { report: CampaignPerformance }) {
         {report.rows.map((row) => (
           <tr key={`${row.day}/${row.campaignId}/${row.appId}/${row.environment}`}>
             <td>{row.day}</td>
-            <td>{row.campaignId}</td>
-            <td>{row.appId}</td>
+            <td title={row.campaignId}>{nameOrId(row.campaignName, row.campaignId)}</td>
+            <td title={row.appId}>{nameOrId(row.appName, row.appId)}</td>
             <td>{row.environment}</td>
             <td>{row.served}</td>
             <td>{row.impressions}</td>
