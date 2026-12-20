@@ -7,6 +7,9 @@ import type { ActionSearchParams } from "@/lib/actions/action-search-params";
 import { readActionNotice } from "@/lib/actions/read-action-notice";
 import { ApiError } from "@/lib/api/api-error";
 import { getAdminCampaign } from "@/lib/api/get-admin-campaign";
+import { getBrand } from "@/lib/api/get-brand";
+import { getPlacement } from "@/lib/api/get-placement";
+import { nameOrNothing } from "@/lib/api/name-or-nothing";
 import { requirePathAccess } from "@/lib/auth/require-path-access";
 import { requireSignedInActor } from "@/lib/auth/require-signed-in-actor";
 import { campaignActionsForStatus } from "@/lib/campaigns/campaign-actions-for-status";
@@ -15,6 +18,7 @@ import { isCampaignId } from "@/lib/campaigns/is-campaign-id";
 import { newFundIdempotencyKey } from "@/lib/campaigns/new-fund-idempotency-key";
 import { formatDateTime } from "@/lib/format/format-date-time";
 import { formatPaise } from "@/lib/format/format-paise";
+import { nameOrId } from "@/lib/format/name-or-id";
 
 export default async function AdminCampaignPage({
   params,
@@ -31,6 +35,11 @@ export default async function AdminCampaignPage({
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   });
+  const [brandName, placementNames] = await Promise.all([
+    nameOrNothing(getBrand(token, campaign.brandId)),
+    Promise.all(campaign.placementIds.map((placementId) => nameOrNothing(getPlacement(token, placementId)))),
+  ]);
+  const placementLabels = campaign.placementIds.map((placementId, i) => nameOrId(placementNames[i], placementId));
   const notice = readActionNotice(await searchParams);
 
   return (
@@ -52,7 +61,7 @@ export default async function AdminCampaignPage({
         {campaign.refundedAt && <StatCard label="Budget refunded" value={formatDateTime(campaign.refundedAt)} />}
       </div>
       <p className="label">
-        Brand {campaign.brandId} · Placements {campaign.placementIds.join(", ")}
+        Brand {nameOrId(brandName, campaign.brandId)} · Placements {placementLabels.join(", ")}
       </p>
       <div className="forms">
         <CampaignStatusActions campaignId={campaign.campaignId} actions={campaignActionsForStatus(campaign.status)} />

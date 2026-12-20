@@ -8,9 +8,11 @@ import { SetWebhookEndpointForm } from "@/components/set-webhook-endpoint-form";
 import type { ActionSearchParams } from "@/lib/actions/action-search-params";
 import { readActionNotice } from "@/lib/actions/read-action-notice";
 import { ApiError } from "@/lib/api/api-error";
+import { getPublisher } from "@/lib/api/get-publisher";
 import { listAllBrands } from "@/lib/api/list-all-brands";
 import { listBlockedBrands } from "@/lib/api/list-blocked-brands";
 import { listPublisherApps } from "@/lib/api/list-publisher-apps";
+import { nameOrNothing } from "@/lib/api/name-or-nothing";
 import { requirePathAccess } from "@/lib/auth/require-path-access";
 import { requireSignedInActor } from "@/lib/auth/require-signed-in-actor";
 import { formatDateTime } from "@/lib/format/format-date-time";
@@ -32,13 +34,18 @@ export default async function AdminPublisherPage({
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   });
-  const [blocked, brands] = await Promise.all([listBlockedBrands(token, publisherId), listAllBrands(token)]);
+  const [blocked, brands, publisherName] = await Promise.all([
+    listBlockedBrands(token, publisherId),
+    listAllBrands(token),
+    nameOrNothing(getPublisher(token, publisherId)),
+  ]);
 
   return (
     <>
-      <h1>
+      <h1>{publisherName ?? "Publisher"}</h1>
+      <p className="label">
         Publisher <code>{publisherId}</code>
-      </h1>
+      </p>
       <ActionNoticeBanner notice={readActionNotice(await searchParams)} />
       <h2>Apps</h2>
       {apps.items.length === 0 ? (

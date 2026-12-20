@@ -1359,6 +1359,31 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /v1/admin/brands/{brandId}:
+    get:
+      tags: [admin]
+      operationId: getBrand
+      summary: Show one brand, such as for its name
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+      responses:
+        "200":
+          description: The brand
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBrand"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/admin/publishers:
     post:
       tags: [admin]
@@ -1419,6 +1444,31 @@ paths:
           $ref: "#/components/responses/AdminUnauthorized"
         "403":
           $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/admin/publishers/{publisherId}:
+    get:
+      tags: [admin]
+      operationId: getPublisher
+      summary: Show one publisher, such as for its name
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/PublisherId"
+      responses:
+        "200":
+          description: The publisher
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Publisher"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -1558,6 +1608,31 @@ paths:
           $ref: "#/components/responses/AdminForbidden"
         "503":
           $ref: "#/components/responses/AuditUnavailable"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/admin/apps/{appId}:
+    get:
+      tags: [admin]
+      operationId: getApp
+      summary: Show one app and the publisher it belongs to
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/AppId"
+      responses:
+        "200":
+          description: The app
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/App"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -1744,6 +1819,31 @@ paths:
           $ref: "#/components/responses/AdminForbidden"
         "503":
           $ref: "#/components/responses/AuditUnavailable"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/admin/placements/{placementId}:
+    get:
+      tags: [admin]
+      operationId: getPlacement
+      summary: Show one placement and the app it belongs to
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/PlacementId"
+      responses:
+        "200":
+          description: The placement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPlacement"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -2294,6 +2394,12 @@ components:
         type: string
     AppId:
       name: appId
+      in: path
+      required: true
+      schema:
+        type: string
+    PlacementId:
+      name: placementId
       in: path
       required: true
       schema:
