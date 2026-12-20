@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionNoticeBanner } from "@/components/action-notice-banner";
 import { ApiCredentialsTable } from "@/components/api-credentials-table";
@@ -6,8 +7,11 @@ import { IssueApiCredentialForm } from "@/components/issue-api-credential-form";
 import type { ActionSearchParams } from "@/lib/actions/action-search-params";
 import { readActionNotice } from "@/lib/actions/read-action-notice";
 import { ApiError } from "@/lib/api/api-error";
+import { getApp } from "@/lib/api/get-app";
+import { getPublisher } from "@/lib/api/get-publisher";
 import { listApiCredentials } from "@/lib/api/list-api-credentials";
 import { listAppPlacements } from "@/lib/api/list-app-placements";
+import { nameOrNothing } from "@/lib/api/name-or-nothing";
 import { requirePathAccess } from "@/lib/auth/require-path-access";
 import { requireSignedInActor } from "@/lib/auth/require-signed-in-actor";
 import { formatDateTime } from "@/lib/format/format-date-time";
@@ -29,13 +33,29 @@ export default async function AdminAppPage({
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   });
-  const credentials = await listApiCredentials(token, appId);
+  const [credentials, app] = await Promise.all([
+    listApiCredentials(token, appId),
+    getApp(token, appId).catch((error: unknown) => {
+      if (error instanceof ApiError && error.status === 404) return undefined;
+      throw error;
+    }),
+  ]);
+  const publisherName = app ? await nameOrNothing(getPublisher(token, app.publisherId)) : undefined;
 
   return (
     <>
-      <h1>
+      <h1>{app?.name ?? "App"}</h1>
+      <p className="label">
         App <code>{appId}</code>
-      </h1>
+        {app ? (
+          <>
+            {" · "}
+            <Link href={`/admin/publishers/${encodeURIComponent(app.publisherId)}`}>
+              {publisherName ?? app.publisherId}
+            </Link>
+          </>
+        ) : null}
+      </p>
       <ActionNoticeBanner notice={readActionNotice(await searchParams)} />
       <h2>Placements</h2>
       {placements.items.length === 0 ? (

@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { listAdminCampaigns } from "@/lib/api/list-admin-campaigns";
+import { listAllBrands } from "@/lib/api/list-all-brands";
 import { requirePathAccess } from "@/lib/auth/require-path-access";
 import { requireSignedInActor } from "@/lib/auth/require-signed-in-actor";
 import { formatPaise } from "@/lib/format/format-paise";
+import { nameOrId } from "@/lib/format/name-or-id";
 
 export default async function AdminCampaignsPage({ searchParams }: { searchParams: Promise<{ cursor?: string }> }) {
   const { actor, token } = await requireSignedInActor();
   requirePathAccess(actor.role, "/admin/campaigns");
   const { cursor } = await searchParams;
-  const page = await listAdminCampaigns(token, cursor);
+  const [page, brands] = await Promise.all([listAdminCampaigns(token, cursor), listAllBrands(token)]);
+  const brandNames = new Map(brands.map((brand) => [brand.brandId, brand.name]));
 
   return (
     <>
@@ -37,7 +40,7 @@ export default async function AdminCampaignsPage({ searchParams }: { searchParam
                 <td>
                   <Link href={`/admin/campaigns/${encodeURIComponent(campaign.campaignId)}`}>{campaign.name}</Link>
                 </td>
-                <td>{campaign.brandId}</td>
+                <td title={campaign.brandId}>{nameOrId(brandNames.get(campaign.brandId), campaign.brandId)}</td>
                 <td>{campaign.status}</td>
                 <td>{campaign.servingNow ? "Yes" : "No"}</td>
                 <td>{formatPaise(campaign.pricePaise)}</td>
