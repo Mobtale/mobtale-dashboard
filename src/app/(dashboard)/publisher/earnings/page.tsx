@@ -1,41 +1,157 @@
-import Link from "next/link";
+import { EarningsBreakdownTable } from "@/components/earnings-breakdown-table";
+import { EarningsByPlacementTable } from "@/components/earnings-by-placement-table";
+import { LineChart } from "@/components/line-chart";
+import { PageHead } from "@/components/page-head";
+import { PagerLinks } from "@/components/pager-links";
 import { PayoutHistoryTable } from "@/components/payout-history-table";
+import { RangeLinks } from "@/components/range-links";
+import { ReportNotice } from "@/components/report-notice";
 import { StatCard } from "@/components/stat-card";
+import { TabLinks } from "@/components/tab-links";
 import { getDashboardEarnings } from "@/lib/api/get-dashboard-earnings";
+import { getEarningsReport } from "@/lib/api/get-earnings-report";
 import { listDashboardPayouts } from "@/lib/api/list-dashboard-payouts";
 import { requirePathAccess } from "@/lib/auth/require-path-access";
 import { requireSignedInActor } from "@/lib/auth/require-signed-in-actor";
+import { getConfig } from "@/lib/config/get-config";
+import { displayTimeZone } from "@/lib/format/display-time-zone";
 import { formatPaise } from "@/lib/format/format-paise";
 import { readPayoutCursor } from "@/lib/payouts/read-payout-cursor";
+import { daySeries } from "@/lib/publisher/day-series";
+import { readTab } from "@/lib/publisher/read-tab";
+import { dateInZone } from "@/lib/reports/date-in-zone";
+import { loadReport } from "@/lib/reports/load-report";
+import { readReportFilter } from "@/lib/reports/read-report-filter";
+import { reportQuery } from "@/lib/reports/report-query";
+import type { ReportSearchParams } from "@/lib/reports/report-search-params";
+
+const path = "/publisher/earnings";
+const tabs = ["overview", "breakdown", "payouts"] as const;
 
 export default async function EarningsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cursor?: string | string[] | undefined }>;
+  searchParams: Promise<ReportSearchParams & { tab?: string | string[]; cursor?: string | string[] }>;
 }) {
   const { actor, token } = await requireSignedInActor();
-  requirePathAccess(actor.role, "/publisher/earnings");
-  const cursor = readPayoutCursor((await searchParams).cursor);
-  const [earnings, payouts] = await Promise.all([getDashboardEarnings(token), listDashboardPayouts(token, cursor)]);
+  requirePathAccess(actor.role, path);
+  const params = await searchParams;
+  const cursor = readPayoutCursor(params.cursor);
+  // An old payout link carries only a cursor, so it still opens the payouts.
+  const tab = cursor && params.tab === undefined ? "payouts" : readTab(params.tab, tabs);
+  const now = new Date();
+  const filter = readReportFilter(params, now, displayTimeZone, getConfig().reportDefaultDays);
+  const query = reportQuery(filter);
+  const earnings = await getDashboardEarnings(token);
 
   return (
     <>
-      <h1>Earnings</h1>
+      <PageHead
+        title="Earnings"
+        description="What Mobtale owes you, what you earned and what has been paid out."
+        actions={
+          tab === "payouts" ? undefined : (
+            <RangeLinks path={path} today={dateInZone(now, displayTimeZone)} filter={filter} keep={`&tab=${tab}`} />
+          )
+        }
+      />
       <div className="cards">
-        <StatCard label="Owed to you now" value={formatPaise(earnings.owedPaise)} />
-        <StatCard label="Revenue share" value={formatPaise(earnings.revenueSharePaise)} />
-        <StatCard label="Credits redeemed in your app" value={formatPaise(earnings.redeemedPaise)} />
-        <StatCard label="Paid out so far" value={formatPaise(earnings.paidOutPaise)} />
+        <StatCard label="Owed to you now" value={formatPaise(earnings.owedPaise)} hint="Not yet paid out" />
+        <StatCard
+          label="Revenue share"
+          value={formatPaise(earnings.revenueSharePaise)}
+          hint="From verified engagements"
+        />
+        <StatCard
+          label="Credits redeemed in your app"
+          value={formatPaise(earnings.redeemedPaise)}
+          hint="Mobtale pays these back"
+        />
+        <StatCard label="Paid out so far" value={formatPaise(earnings.paidOutPaise)} hint="Every payout recorded" />
       </div>
-      <h2>Payouts</h2>
-      <PayoutHistoryTable payouts={payouts.items} />
-      <p>
-        {cursor ? <Link href="/publisher/earnings">Newest payouts</Link> : null}
-        {cursor && payouts.nextCursor ? " · " : null}
-        {payouts.nextCursor ? (
-          <Link href={`/publisher/earnings?cursor=${encodeURIComponent(payouts.nextCursor)}`}>Older payouts</Link>
-        ) : null}
-      </p>
+      <div style={{ marginTop: 16 }}>
+        <TabLinks
+          tabs={[
+            { label: "Overview", href: `${path}${query}&tab=overview`, active: tab === "overview" },
+            { label: "Breakdown", href: `${path}${query}&tab=breakdown`, active: tab === "breakdown" },
+            { label: "Payout history", href: `${path}?tab=payouts`, active: tab === "payouts" },
+          ]}
+        />
+      </div>
+      <EarningsTab tab={tab} token={token} filter={filter} cursor={cursor} />
     </>
+  );
+}
+
+async function EarningsTab({
+  tab,
+  token,
+  filter,
+  cursor,
+}: {
+  tab: (typeof tabs)[number];
+  token: string;
+  filter: Parameters<typeof getEarningsReport>[1];
+  cursor: string | undefined;
+}) {
+  if (tab === "payouts") {
+    const payouts = await listDashboardPayouts(token, cursor);
+    return (
+      <>
+        <PayoutHistoryTable payouts={payouts.items} />
+        <PagerLinks base={`${path}?tab=payouts`} cursor={cursor} nextCursor={payouts.nextCursor} />
+        <p className="label">Mobtale records each payout when it sends the money.</p>
+      </>
+    );
+  }
+  const report = await loadReport(() => getEarningsReport(token, filter));
+  if (tab === "breakdown") {
+    return (
+      <>
+        <p className="label">
+          Your share by day, placement and campaign, {filter.from} to {filter.to}. What brands paid and Mobtale's margin
+          are not shown.
+        </p>
+        <ReportNotice result={report}>{(data) => <EarningsBreakdownTable report={data} />}</ReportNotice>
+      </>
+    );
+  }
+  return (
+    <ReportNotice result={report}>
+      {(data) => (
+        <>
+          <div className="cards">
+            <StatCard
+              label="Earned in this range"
+              value={formatPaise(data.totals.earnedPaise)}
+              hint={`${filter.from} to ${filter.to}`}
+            />
+            <StatCard
+              label="Taken back in this range"
+              value={formatPaise(data.totals.reversedPaise)}
+              hint="Reversed engagements"
+            />
+          </div>
+          <div className="two-col">
+            <section className="card panel">
+              <h2>Earnings per day</h2>
+              <LineChart
+                label="Your earnings"
+                formatValue={formatPaise}
+                points={daySeries(
+                  filter.from,
+                  filter.to,
+                  data.days.map((day) => ({ day: day.day, value: day.earnedPaise })),
+                )}
+              />
+            </section>
+            <section className="card panel">
+              <h2>By placement</h2>
+              <EarningsByPlacementTable report={data} />
+            </section>
+          </div>
+        </>
+      )}
+    </ReportNotice>
   );
 }

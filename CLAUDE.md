@@ -53,10 +53,13 @@ npm run typecheck && npm test && npm run build
 4. Publisher. Done: payout history on Earnings (paged by `cursor`), blocked
    brands (block or unblock), webhook endpoint per environment (signing secret
    shown once), the portal shell (sidebar), Home, Configuration (apps,
-   placements, brand restrictions, webhooks) and Campaigns by phase. Next:
-   Analytics (delivery, engagement, audience, revenue), Transactions,
-   Fraud & quality and a fuller Earnings page. Still to do: retention (once the
-   backend exposes it).
+   placements, brand restrictions, webhooks), Campaigns by phase, Analytics
+   (delivery, engagement, audience, revenue), Transactions, Fraud & quality
+   and Earnings with overview, breakdown and payouts. Still to do, each
+   waiting on a backend source or a decision: advertising category controls,
+   commerce (order value) reports, app DAU, notifications, announcements,
+   support tickets, payment profile, self-serve apps and placements, and
+   retention.
 5. Audit log view and engagement reversal for Super Admin.
 6. Pagination on every list (`nextCursor`).
 
