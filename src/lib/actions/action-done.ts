@@ -29,4 +29,5 @@ export type ActionDone =
   | "ticketClosed"
   | "teamRoleSet"
   | "teammateDisabled"
-  | "passwordChanged";
+  | "passwordChanged"
+  | "payoutProfileSaved";

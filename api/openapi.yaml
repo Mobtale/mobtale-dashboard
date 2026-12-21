@@ -893,6 +893,67 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /v1/dashboard/payout-profile:
+    get:
+      tags: [admin]
+      operationId: getDashboardPayoutProfile
+      summary: The bank and tax details Mobtale pays the caller's publisher with, masked
+      description: |
+        Publisher users only, for their own publisher. No number is ever shown
+        in full here, not even to an owner. `NOT_FOUND` until an owner adds
+        them. Served only when the payout details key is set.
+      security:
+        - adminToken: []
+      responses:
+        "200":
+          description: The details, masked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaskedPayoutProfile"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      tags: [admin]
+      operationId: setDashboardPayoutProfile
+      summary: Replace the caller's publisher's bank and tax details
+      description: |
+        Team owners only (`FORBIDDEN` for editors, `READ_ONLY` for viewers).
+        Every detail is replaced at once. Spaces and hyphens are taken out of
+        the numbers and codes are put in capitals before they are checked.
+        The account, PAN and GSTIN numbers are sealed with AES-256-GCM before
+        they are stored, and the answer is masked, so they never come back.
+        The publisher's team and Mobtale are notified of every change.
+      security:
+        - adminToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetPayoutProfileRequest"
+      responses:
+        "200":
+          description: Details saved, masked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaskedPayoutProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/dashboard/apps:
     get:
       tags: [admin]
@@ -3554,6 +3615,66 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /v1/admin/publishers/{publisherId}/payout-profile:
+    get:
+      tags: [admin]
+      operationId: getAdminPayoutProfile
+      summary: A publisher's bank and tax details, masked
+      description: Super admins only. Served only when the payout details key is set.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/PublisherId"
+      responses:
+        "200":
+          description: The details, masked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaskedPayoutProfile"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/admin/publishers/{publisherId}/payout-profile/reveal:
+    post:
+      tags: [admin]
+      operationId: revealAdminPayoutProfile
+      summary: A publisher's bank and tax details in full, to make a transfer
+      description: |
+        Super admins only. A POST so the audit log records who saw the
+        numbers. Never cached. `PAYOUT_DETAILS_UNREADABLE` when the details
+        were sealed under another key version.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/PublisherId"
+      responses:
+        "200":
+          description: The details in full
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevealedPayoutProfile"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/admin/publishers/{publisherId}/payouts:
     post:
       tags: [admin]
@@ -3963,6 +4084,66 @@ components:
         - LAST_OWNER
         - TEAM_STATE_CONFLICT
         - WRONG_PASSWORD
+        - PAYOUT_DETAILS_UNREADABLE
+
+    SetPayoutProfileRequest:
+      type: object
+      required: [accountHolderName, registeredAddress, accountNumber, ifsc, pan]
+      additionalProperties: false
+      properties:
+        accountHolderName:
+          type: string
+          minLength: 2
+          maxLength: 120
+          description: As the bank has it.
+        registeredAddress:
+          type: string
+          minLength: 10
+          maxLength: 300
+        accountNumber:
+          type: string
+          description: 9 to 18 digits.
+        ifsc:
+          type: string
+          description: 4 letters, a 0 and 6 letters or digits.
+        pan:
+          type: string
+          description: 5 letters, 4 digits and a letter.
+        gstin:
+          type: string
+          description: Optional. 15 characters, carrying the same PAN.
+
+    MaskedPayoutProfile:
+      type: object
+      required: [publisherId, accountHolderName, registeredAddress, accountNumberLast4, ifsc, panLast4, updatedAt, updatedByName]
+      properties:
+        publisherId: {type: string}
+        accountHolderName: {type: string}
+        registeredAddress: {type: string}
+        accountNumberLast4: {type: string}
+        ifsc: {type: string}
+        panLast4: {type: string}
+        gstinLast4:
+          type: string
+          description: Absent when no GSTIN was given.
+        updatedAt: {type: string, format: date-time}
+        updatedByName: {type: string}
+
+    RevealedPayoutProfile:
+      type: object
+      required: [publisherId, accountHolderName, registeredAddress, accountNumber, ifsc, pan, updatedAt, updatedByName]
+      properties:
+        publisherId: {type: string}
+        accountHolderName: {type: string}
+        registeredAddress: {type: string}
+        accountNumber: {type: string}
+        ifsc: {type: string}
+        pan: {type: string}
+        gstin:
+          type: string
+          description: Absent when no GSTIN was given.
+        updatedAt: {type: string, format: date-time}
+        updatedByName: {type: string}
 
     HealthStatus:
       type: object
@@ -4193,7 +4374,7 @@ components:
           type: string
         kind:
           type: string
-          enum: [campaign_stopped, sdk_outdated, payout_recorded, support_reply, support_ticket]
+          enum: [campaign_stopped, sdk_outdated, payout_recorded, support_reply, support_ticket, payout_details_changed]
         title:
           type: string
         body:
