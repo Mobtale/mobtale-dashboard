@@ -5,7 +5,8 @@ import { navItemsForRole } from "@/lib/roles/nav-items-for-role";
 import { roleLabel } from "@/lib/roles/role-label";
 import { NavLink } from "./nav-link";
 
-export function NavBar({ actor }: { actor: DashboardActor }) {
+// unreadCount is the signed-in user's unread notifications, when it could be read.
+export function NavBar({ actor, unreadCount }: { actor: DashboardActor; unreadCount: number | undefined }) {
   const home = homePathForRole(actor.role);
   return (
     <aside className="sidebar">
@@ -19,7 +20,13 @@ export function NavBar({ actor }: { actor: DashboardActor }) {
       </div>
       <nav className="nav">
         {navItemsForRole(actor.role).map((item) => (
-          <NavLink key={item.href} href={item.href} label={item.label} exact={item.href === home} />
+          <NavLink
+            key={item.href}
+            href={item.href}
+            label={item.label}
+            exact={item.href === home}
+            badge={item.href.endsWith("/notifications") ? unreadCount : undefined}
+          />
         ))}
       </nav>
       <form action={signOut} className="sign-out">

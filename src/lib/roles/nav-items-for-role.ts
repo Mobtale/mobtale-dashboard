@@ -9,10 +9,14 @@ const navItems: Record<DashboardRole, NavItem[]> = {
     { label: "Publishers", href: "/admin/publishers" },
     { label: "Users", href: "/admin/users" },
     { label: "Reports", href: "/admin/reports" },
+    { label: "Support", href: "/admin/support" },
+    { label: "Notifications", href: "/admin/notifications" },
   ],
   brand: [
     { label: "Campaigns", href: "/brand/campaigns" },
     { label: "Reports", href: "/brand/reports" },
+    { label: "Support", href: "/brand/support" },
+    { label: "Notifications", href: "/brand/notifications" },
   ],
   publisher: [
     { label: "Home", href: "/publisher" },
@@ -23,6 +27,8 @@ const navItems: Record<DashboardRole, NavItem[]> = {
     { label: "Earnings", href: "/publisher/earnings" },
     { label: "Fraud & quality", href: "/publisher/quality" },
     { label: "Reports", href: "/publisher/reports" },
+    { label: "Support", href: "/publisher/support" },
+    { label: "Notifications", href: "/publisher/notifications" },
   ],
 };
 

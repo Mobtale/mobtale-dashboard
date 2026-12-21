@@ -21,4 +21,9 @@ export type ActionDone =
   | "ownCategoryUnblocked"
   | "keyRevoked"
   | "campaignCreated"
-  | "userDisabled";
+  | "userDisabled"
+  | "notificationsRead"
+  | "announcementPosted"
+  | "ticketOpened"
+  | "ticketReplied"
+  | "ticketClosed";

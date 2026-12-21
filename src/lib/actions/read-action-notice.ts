@@ -26,6 +26,11 @@ const doneMessages: Record<ActionDone, string> = {
   keyRevoked: "The API key is revoked. Apps still using it get errors from now on.",
   campaignCreated: "The campaign is saved as a draft. Fund it, then approve it.",
   userDisabled: "The user's token stopped working.",
+  notificationsRead: "Everything here is marked read for you. Your teammates keep their own.",
+  announcementPosted: "The announcement is posted and shows on their dashboards now.",
+  ticketOpened: "Your ticket is open. Mobtale's team is told and replies here.",
+  ticketReplied: "Your reply is added.",
+  ticketClosed: "The ticket is closed. A new reply opens it again.",
 };
 
 const errorHints: Record<string, string> = {
@@ -60,6 +65,10 @@ const errorHints: Record<string, string> = {
   IDEMPOTENCY_CONFLICT: "This form was already used with another amount. Reload to fund again.",
   FORBIDDEN: "Your role can't do that.",
   NOT_FOUND: "That doesn't exist any more. Reload to check.",
+  INVALID_ANNOUNCEMENT: "Pick who sees it, and give a title of up to 120 characters and a message of up to 4,000.",
+  INVALID_TICKET:
+    "Give a subject of up to 150 characters, pick a topic and describe the problem in up to 5,000 characters.",
+  INVALID_MESSAGE: "Write a reply of 1 to 5,000 characters.",
 };
 
 // The query string is user-editable, so only well-formed codes and ids are shown.

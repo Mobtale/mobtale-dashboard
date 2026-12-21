@@ -5,9 +5,18 @@ import { navItemsForRole } from "./nav-items-for-role";
 it.each([
   [
     "super_admin",
-    ["/admin", "/admin/campaigns", "/admin/brands", "/admin/publishers", "/admin/users", "/admin/reports"],
+    [
+      "/admin",
+      "/admin/campaigns",
+      "/admin/brands",
+      "/admin/publishers",
+      "/admin/users",
+      "/admin/reports",
+      "/admin/support",
+      "/admin/notifications",
+    ],
   ],
-  ["brand", ["/brand/campaigns", "/brand/reports"]],
+  ["brand", ["/brand/campaigns", "/brand/reports", "/brand/support", "/brand/notifications"]],
   [
     "publisher",
     [
@@ -19,6 +28,8 @@ it.each([
       "/publisher/earnings",
       "/publisher/quality",
       "/publisher/reports",
+      "/publisher/support",
+      "/publisher/notifications",
     ],
   ],
 ] as const)("%s sees %j, all of which it may open", (role, expected) => {
