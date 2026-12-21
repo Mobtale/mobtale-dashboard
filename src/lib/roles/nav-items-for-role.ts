@@ -15,9 +15,10 @@ const navItems: Record<DashboardRole, NavItem[]> = {
     { label: "Reports", href: "/brand/reports" },
   ],
   publisher: [
+    { label: "Home", href: "/publisher" },
+    { label: "Configuration", href: "/publisher/apps" },
+    { label: "Campaigns", href: "/publisher/campaigns" },
     { label: "Earnings", href: "/publisher/earnings" },
-    { label: "Blocked brands", href: "/publisher/blocked-brands" },
-    { label: "Webhooks", href: "/publisher/webhooks" },
     { label: "Reports", href: "/publisher/reports" },
   ],
 };

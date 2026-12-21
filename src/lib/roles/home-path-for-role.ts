@@ -3,7 +3,7 @@ import type { DashboardRole } from "../api/types/dashboard-role";
 const homePaths: Record<DashboardRole, string> = {
   super_admin: "/admin",
   brand: "/brand/campaigns",
-  publisher: "/publisher/earnings",
+  publisher: "/publisher",
 };
 
 export function homePathForRole(role: DashboardRole): string {

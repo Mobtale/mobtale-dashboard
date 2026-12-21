@@ -1,4 +1,6 @@
 import { ActionNoticeBanner } from "@/components/action-notice-banner";
+import { ConfigurationTabs } from "@/components/configuration-tabs";
+import { PageHead } from "@/components/page-head";
 import { BlockOwnBrandForm } from "@/components/block-own-brand-form";
 import { OwnBlockedBrandsTable } from "@/components/own-blocked-brands-table";
 import type { ActionSearchParams } from "@/lib/actions/action-search-params";
@@ -17,7 +19,8 @@ export default async function BlockedBrandsPage({ searchParams }: { searchParams
 
   return (
     <>
-      <h1>Blocked brands</h1>
+      <PageHead title="Configuration" description="Your applications, placements and advertising preferences." />
+      <ConfigurationTabs active="brands" />
       <ActionNoticeBanner notice={readActionNotice(await searchParams)} />
       <p className="label">Gigs from these brands never show in your apps, such as a competitor's.</p>
       <OwnBlockedBrandsTable brands={blocked.items} />

@@ -783,6 +783,7 @@ paths:
         - `starts`: engagements started that day.
         - `verified`: engagements verified that day and not reversed since.
         - `reversed`: engagements verified that day and reversed since.
+        - `rejected`: completions verification refused that day.
         - `spentPaise`: what the verified engagements cost their brands.
           Reversed engagements are refunded, so they are left out.
         - `cpvePaise`: `spentPaise` divided by `verified`, rounded to the
@@ -872,6 +873,317 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PayoutHistoryPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/apps:
+    get:
+      tags: [admin]
+      operationId: listDashboardApps
+      summary: The caller's publisher's apps, each with its placements
+      description: |
+        Publisher users only, for their own publisher. Apps oldest first,
+        each with its placements oldest first. Other roles get `FORBIDDEN`.
+      security:
+        - adminToken: []
+      responses:
+        "200":
+          description: The publisher's apps, possibly none
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardAppList"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/integration:
+    get:
+      tags: [admin]
+      operationId: getDashboardIntegration
+      summary: What the caller's publisher's SDKs last sent, per app, environment and platform
+      description: |
+        Publisher users only, for their own publisher. One item for each
+        app, environment and platform the SDK has sent events from, while
+        those events are kept: the SDK version of the newest event, when it
+        arrived, and how many arrived in the last `recentWindowSeconds`
+        (24 hours unless configured). An app that never sent an event has
+        no item.
+      security:
+        - adminToken: []
+      responses:
+        "200":
+          description: The publisher's integration status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationStatusList"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/publisher-campaigns:
+    get:
+      tags: [admin]
+      operationId: listDashboardPublisherCampaigns
+      summary: Campaigns that target the caller's publisher's placements, newest first
+      description: |
+        Publisher users only, for their own publisher. Drafts are left out,
+        and so is everything about the brand's money. `placements` holds
+        only the publisher's own placements. `phase` says where the
+        campaign stands now: `upcoming` (approved, not started), `running`,
+        `paused` or `ended` (ended, or past its end time).
+      security:
+        - adminToken: []
+      parameters:
+        - name: phase
+          in: query
+          schema:
+            $ref: "#/components/schemas/CampaignPhase"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page of campaigns
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublisherCampaignPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/reports/delivery:
+    get:
+      tags: [admin]
+      operationId: getDashboardDeliveryReport
+      summary: The caller's publisher's ad requests by day and placement
+      description: |
+        Publisher users only, for their own publisher. One row per day, app,
+        placement and environment, days counted in the business time zone.
+
+        - `requests`: ad requests decisioning answered that day.
+        - `filled`: requests that got at least one gig.
+        - `noGigs`, `dailyCapReached`, `paused`: requests that got none, by why
+          (no campaign could serve, the user hit a daily cap, or Mobtale paused
+          delivery).
+        - `served`: gigs handed out that day (one request can get up to three).
+
+        There is no campaign filter: a request is made before a campaign is picked.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/SummaryFrom"
+        - $ref: "#/components/parameters/SummaryTo"
+        - $ref: "#/components/parameters/SummaryAppId"
+        - $ref: "#/components/parameters/SummaryEnvironment"
+      responses:
+        "200":
+          description: The report, possibly with no rows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/reports/audience:
+    get:
+      tags: [admin]
+      operationId: getDashboardAudienceReport
+      summary: How many distinct users the caller's publisher's apps reached and engaged
+      description: |
+        Publisher users only, for their own publisher. A user is a partner user,
+        so one person counts once per environment. `totals` counts distinct users
+        over the whole range, so it is not the sum of `days`.
+
+        - `usersReached`: users served at least one gig.
+        - `usersStarted`: users who started at least one gig.
+        - `usersVerified`: users with at least one engagement verified and not
+          reversed; `repeatUsers` those with more than one; `verified` counts
+          those engagements.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/SummaryFrom"
+        - $ref: "#/components/parameters/SummaryTo"
+        - $ref: "#/components/parameters/SummaryAppId"
+        - $ref: "#/components/parameters/SummaryEnvironment"
+        - $ref: "#/components/parameters/SummaryCampaignId"
+      responses:
+        "200":
+          description: The report, possibly with no rows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AudienceReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/reports/earnings:
+    get:
+      tags: [admin]
+      operationId: getDashboardEarningsReport
+      summary: The caller's publisher's share of verified engagements, by day, placement and campaign
+      description: |
+        Publisher users only, for their own publisher. One row per day (when the
+        engagements were verified), app, placement, environment and campaign.
+        `earnedPaise` is the share the ledger booked to the publisher for
+        engagements that still stand, read from the ledger and never worked out
+        again; `reversedPaise` is the share of engagements reversed since, which
+        the ledger took back. Sandbox engagements earn nothing. Nothing about what
+        the brand paid is shown. `days` and `placements` add the rows up per
+        day and per placement, so no client has to add money up.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/SummaryFrom"
+        - $ref: "#/components/parameters/SummaryTo"
+        - $ref: "#/components/parameters/SummaryAppId"
+        - $ref: "#/components/parameters/SummaryEnvironment"
+        - $ref: "#/components/parameters/SummaryCampaignId"
+      responses:
+        "200":
+          description: The report, possibly with no rows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EarningsReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/engagements:
+    get:
+      tags: [admin]
+      operationId: listDashboardEngagements
+      summary: Engagements in the caller's publisher's apps, newest started first
+      description: |
+        Publisher users only, for their own publisher. `status` is `reversed` for a
+        verified engagement whose payment was taken back since. `earnedPaise` is
+        the share the ledger booked to the publisher when it was verified (0 for
+        sandbox and unverified ones), still shown once reversed. Why a completion
+        was rejected is never shown.
+      security:
+        - adminToken: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/PublisherEngagementStatus"
+        - name: environment
+          in: query
+          schema:
+            $ref: "#/components/schemas/Environment"
+        - name: appId
+          in: query
+          schema:
+            type: string
+        - name: campaignId
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublisherEngagementPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/redemptions:
+    get:
+      tags: [admin]
+      operationId: listDashboardRedemptions
+      summary: Credits the caller's publisher's users spent or held for orders, newest first
+      description: |
+        Publisher users only, for their own publisher. The same redemptions
+        partners make with `POST /v1/redemptions`, without the user.
+      security:
+        - adminToken: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/RedemptionStatus"
+        - name: environment
+          in: query
+          schema:
+            $ref: "#/components/schemas/Environment"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublisherRedemptionPage"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2766,6 +3078,320 @@ components:
           type: string
           format: date-time
 
+    DashboardAppList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardApp"
+
+    DashboardApp:
+      allOf:
+        - $ref: "#/components/schemas/App"
+        - type: object
+          required: [placements]
+          properties:
+            placements:
+              type: array
+              items:
+                $ref: "#/components/schemas/AdminPlacement"
+
+    IntegrationStatusList:
+      type: object
+      required: [recentWindowSeconds, items]
+      properties:
+        recentWindowSeconds:
+          type: integer
+          format: int64
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntegrationStatus"
+
+    IntegrationStatus:
+      type: object
+      required: [appId, appName, environment, platform, sdkVersion, lastEventAt, recentEvents]
+      properties:
+        appId:
+          type: string
+        appName:
+          type: string
+        environment:
+          $ref: "#/components/schemas/Environment"
+        platform:
+          type: string
+          description: As the SDK sent it in its platform header.
+        sdkVersion:
+          type: string
+          description: The SDK version of the newest event.
+        lastEventAt:
+          type: string
+          format: date-time
+          description: When the server received the newest event.
+        recentEvents:
+          type: integer
+          format: int64
+          minimum: 0
+
+    CampaignPhase:
+      type: string
+      enum: [upcoming, running, paused, ended]
+
+    PublisherCampaignPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublisherCampaign"
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+
+    PublisherCampaign:
+      type: object
+      required: [campaignId, name, brandId, brandName, gigType, status, phase, rewardCredits, startsAt, createdAt, placements]
+      properties:
+        campaignId:
+          type: string
+        name:
+          type: string
+        brandId:
+          type: string
+        brandName:
+          type: string
+        gigType:
+          $ref: "#/components/schemas/GigType"
+        status:
+          $ref: "#/components/schemas/CampaignStatus"
+        phase:
+          $ref: "#/components/schemas/CampaignPhase"
+        rewardCredits:
+          type: integer
+          format: int64
+          minimum: 1
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        placements:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlacementRef"
+
+    PlacementRef:
+      type: object
+      required: [placementId, name, appId, appName]
+      properties:
+        placementId:
+          type: string
+        name:
+          type: string
+        appId:
+          type: string
+        appName:
+          type: string
+
+    DeliveryCounts:
+      type: object
+      required: [requests, filled, noGigs, dailyCapReached, paused, served]
+      properties:
+        requests: {type: integer, format: int64, minimum: 0}
+        filled: {type: integer, format: int64, minimum: 0}
+        noGigs: {type: integer, format: int64, minimum: 0}
+        dailyCapReached: {type: integer, format: int64, minimum: 0}
+        paused: {type: integer, format: int64, minimum: 0}
+        served: {type: integer, format: int64, minimum: 0}
+
+    DeliveryReport:
+      type: object
+      required: [from, to, totals, rows]
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        totals:
+          $ref: "#/components/schemas/DeliveryCounts"
+        rows:
+          type: array
+          items:
+            allOf:
+              - type: object
+                required: [day, appId, appName, placementId, placementName, environment]
+                properties:
+                  day: {type: string, format: date}
+                  appId: {type: string}
+                  appName: {type: string}
+                  placementId: {type: string}
+                  placementName: {type: string}
+                  environment:
+                    $ref: "#/components/schemas/Environment"
+              - $ref: "#/components/schemas/DeliveryCounts"
+
+    AudienceReport:
+      type: object
+      required: [from, to, totals, days]
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        totals:
+          type: object
+          required: [usersReached, usersStarted, usersVerified, repeatUsers, verified]
+          properties:
+            usersReached: {type: integer, format: int64, minimum: 0}
+            usersStarted: {type: integer, format: int64, minimum: 0}
+            usersVerified: {type: integer, format: int64, minimum: 0}
+            repeatUsers: {type: integer, format: int64, minimum: 0}
+            verified: {type: integer, format: int64, minimum: 0}
+        days:
+          type: array
+          items:
+            type: object
+            required: [day, usersReached, usersVerified]
+            properties:
+              day: {type: string, format: date}
+              usersReached: {type: integer, format: int64, minimum: 0}
+              usersVerified: {type: integer, format: int64, minimum: 0}
+
+    EarningsCounts:
+      type: object
+      required: [verified, reversed, earnedPaise, reversedPaise]
+      properties:
+        verified: {type: integer, format: int64, minimum: 0}
+        reversed: {type: integer, format: int64, minimum: 0}
+        earnedPaise: {type: integer, format: int64, minimum: 0}
+        reversedPaise: {type: integer, format: int64, minimum: 0}
+
+    EarningsReport:
+      type: object
+      required: [from, to, totals, days, placements, rows]
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        totals:
+          $ref: "#/components/schemas/EarningsCounts"
+        days:
+          type: array
+          description: The rows added up per day, oldest first.
+          items:
+            allOf:
+              - type: object
+                required: [day]
+                properties:
+                  day: {type: string, format: date}
+              - $ref: "#/components/schemas/EarningsCounts"
+        placements:
+          type: array
+          description: The rows added up per app and placement, highest earned first.
+          items:
+            allOf:
+              - type: object
+                required: [appId, appName, placementId, placementName]
+                properties:
+                  appId: {type: string}
+                  appName: {type: string}
+                  placementId: {type: string}
+                  placementName: {type: string}
+              - $ref: "#/components/schemas/EarningsCounts"
+        rows:
+          type: array
+          items:
+            allOf:
+              - type: object
+                required: [day, appId, appName, placementId, placementName, environment, campaignId, campaignName, brandName]
+                properties:
+                  day: {type: string, format: date}
+                  appId: {type: string}
+                  appName: {type: string}
+                  placementId: {type: string}
+                  placementName: {type: string}
+                  environment:
+                    $ref: "#/components/schemas/Environment"
+                  campaignId: {type: string}
+                  campaignName: {type: string}
+                  brandName: {type: string}
+              - $ref: "#/components/schemas/EarningsCounts"
+
+    RedemptionStatus:
+      type: string
+      enum: [reserved, confirmed, cancelled, expired]
+
+    PublisherEngagementStatus:
+      type: string
+      enum: [started, verified, rejected, reversed]
+
+    PublisherEngagementPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublisherEngagement"
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+
+    PublisherEngagement:
+      type: object
+      required: [engagementId, status, startedAt, environment, appId, appName, placementId, placementName, campaignId, campaignName, brandName, rewardCredits, earnedPaise]
+      properties:
+        engagementId: {type: string}
+        status:
+          $ref: "#/components/schemas/PublisherEngagementStatus"
+        startedAt: {type: string, format: date-time}
+        completedAt: {type: string, format: date-time}
+        reversedAt: {type: string, format: date-time}
+        reversalReason:
+          type: string
+          enum: [fraud, brand_refund, mistake]
+        environment:
+          $ref: "#/components/schemas/Environment"
+        appId: {type: string}
+        appName: {type: string}
+        placementId: {type: string}
+        placementName: {type: string}
+        campaignId: {type: string}
+        campaignName: {type: string}
+        brandName: {type: string}
+        rewardCredits: {type: integer, format: int64, minimum: 0}
+        earnedPaise: {type: integer, format: int64, minimum: 0}
+
+    PublisherRedemptionPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublisherRedemption"
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+
+    PublisherRedemption:
+      type: object
+      required: [redemptionId, orderRef, environment, amountCredits, amountPaise, status, createdAt]
+      properties:
+        redemptionId: {type: string}
+        orderRef: {type: string}
+        environment:
+          $ref: "#/components/schemas/Environment"
+        amountCredits: {type: integer, format: int64, minimum: 1}
+        amountPaise: {type: integer, format: int64, minimum: 1}
+        status:
+          $ref: "#/components/schemas/RedemptionStatus"
+        createdAt: {type: string, format: date-time}
+        decidedAt: {type: string, format: date-time}
+
     IssueApiCredentialRequest:
       type: object
       required: [environment]
@@ -3894,7 +4520,7 @@ components:
 
     PerformanceCounts:
       type: object
-      required: [served, impressions, starts, verified, reversed]
+      required: [served, impressions, starts, verified, reversed, rejected]
       properties:
         served:
           type: integer
@@ -3917,6 +4543,11 @@ components:
           type: integer
           format: int64
           minimum: 0
+        rejected:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Completions verification refused, on the day it refused them.
         spentPaise:
           type: integer
           format: int64
