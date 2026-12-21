@@ -11,3 +11,9 @@ it.each([
 ] as const)("%j → %s", (outcome, expected) => {
   expect(outcomePath("/admin/campaigns/cmp_1", outcome)).toBe(expected);
 });
+
+it("adds to a path that already has a query", () => {
+  expect(outcomePath("/publisher/apps?tab=placements", { ok: true, done: "placementPaused" })).toBe(
+    "/publisher/apps?tab=placements&done=placementPaused",
+  );
+});

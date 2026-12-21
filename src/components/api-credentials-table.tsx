@@ -1,8 +1,16 @@
-import { revokeApiCredentialFromForm } from "@/app/(dashboard)/admin/actions/revoke-api-credential-from-form";
+import type { FormAction } from "@/lib/actions/form-action";
 import type { ApiCredential } from "@/lib/api/types/api-credential";
 import { formatDateTime } from "@/lib/format/format-date-time";
 
-export function ApiCredentialsTable({ appId, credentials }: { appId: string; credentials: ApiCredential[] }) {
+export function ApiCredentialsTable({
+  appId,
+  credentials,
+  revokeAction,
+}: {
+  appId: string;
+  credentials: ApiCredential[];
+  revokeAction: FormAction;
+}) {
   if (credentials.length === 0) return <p className="label">No API keys yet.</p>;
   return (
     <table>
@@ -26,7 +34,7 @@ export function ApiCredentialsTable({ appId, credentials }: { appId: string; cre
             <td>{credential.revokedAt ? formatDateTime(credential.revokedAt) : "No"}</td>
             <td>
               {!credential.revokedAt && (
-                <form action={revokeApiCredentialFromForm} className="actions">
+                <form action={revokeAction} className="actions">
                   <input type="hidden" name="appId" value={appId} />
                   <input type="hidden" name="credentialId" value={credential.credentialId} />
                   <label className="confirm">

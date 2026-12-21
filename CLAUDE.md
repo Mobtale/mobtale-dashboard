@@ -55,15 +55,22 @@ npm run typecheck && npm test && npm run build
    shown once), the portal shell (sidebar), Home, Configuration (apps,
    placements, brand restrictions, webhooks), Campaigns by phase, Analytics
    (delivery, engagement, audience, revenue), Transactions, Fraud & quality
-   and Earnings with overview, breakdown and payouts. Still to do, each
-   waiting on a backend source or a decision: advertising category controls,
-   commerce (order value) reports, app DAU, notifications, announcements,
-   support tickets, payment profile, self-serve apps and placements, and
-   retention.
-5. Audit log view and engagement reversal for Super Admin.
-6. Pagination on every list (`nextCursor`).
+   and Earnings with overview, breakdown and payouts, earnings per verified
+   engagement and per 1,000 impressions, category controls, adding their own
+   apps, placements and API keys, and pausing a placement. Still to do:
+   commerce (order value) reports, app DAU, payment profile and retention.
+5. Every role. Done: Notifications (unread count in the sidebar, mark all
+   read, announcements tab; Super Admins post announcements there) and
+   Support (brands and publishers open tickets, Super Admins answer; reply,
+   close). Shared views under each role's own path (`roleBasePath`).
+   Super Admins set each brand's advertising category on Brands.
+   Sign-in with email and password (`/login`), an invite code sets the
+   password (`/login/invite`), Team for brand and publisher owners (invite,
+   role, new code, disable), Account to change the password; sign-out ends
+   the backend session. Dashboard tokens still sign in, under a fold.
+6. Audit log view and engagement reversal for Super Admin.
+7. Pagination on every list (`nextCursor`).
 
 ## Open questions
 
 - Hosting (assume a container next to the API, behind the same domain)
-- Whether brands and publishers sign in with tokens or a proper login (email + OTP) later

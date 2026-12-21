@@ -7,7 +7,9 @@ import { toApiError } from "./to-api-error";
 // Server-only: the dashboard token never reaches browser code.
 export async function backendRequest<T>(path: string, token: string, options: BackendRequestOptions): Promise<T> {
   const config = getConfig();
-  const headers: Record<string, string> = { Authorization: `Bearer ${token}`, Accept: "application/json" };
+  // Sign-in routes take no token, so an empty one sends no Authorization header.
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   let response: Response;
   try {

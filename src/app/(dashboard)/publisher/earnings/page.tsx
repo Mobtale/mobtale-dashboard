@@ -6,6 +6,7 @@ import { PagerLinks } from "@/components/pager-links";
 import { PayoutHistoryTable } from "@/components/payout-history-table";
 import { RangeLinks } from "@/components/range-links";
 import { ReportNotice } from "@/components/report-notice";
+import { EarningsRateCards } from "@/components/earnings-rate-cards";
 import { StatCard } from "@/components/stat-card";
 import { TabLinks } from "@/components/tab-links";
 import { getDashboardEarnings } from "@/lib/api/get-dashboard-earnings";
@@ -131,6 +132,7 @@ async function EarningsTab({
               value={formatPaise(data.totals.reversedPaise)}
               hint="Reversed engagements"
             />
+            <EarningsRateCards report={data} />
           </div>
           <div className="two-col">
             <section className="card panel">

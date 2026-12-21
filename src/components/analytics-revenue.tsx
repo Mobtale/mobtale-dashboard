@@ -4,6 +4,7 @@ import { formatPaise } from "@/lib/format/format-paise";
 import { daySeries } from "@/lib/publisher/day-series";
 import type { ReportFilter } from "@/lib/reports/report-filter";
 import { EarningsByPlacementTable } from "./earnings-by-placement-table";
+import { EarningsRateCards } from "./earnings-rate-cards";
 import { LineChart } from "./line-chart";
 import { StatCard } from "./stat-card";
 
@@ -19,6 +20,7 @@ export function AnalyticsRevenue({ earnings, filter }: { earnings: EarningsRepor
           value={formatPaise(t.reversedPaise)}
           hint={`${formatCount(t.reversed)} reversed`}
         />
+        <EarningsRateCards report={earnings} />
       </div>
       <section className="card panel" style={{ marginTop: 12 }}>
         <h2>Earnings per day</h2>
