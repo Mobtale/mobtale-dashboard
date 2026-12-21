@@ -18,6 +18,7 @@ export function RedemptionsTable({ redemptions }: { redemptions: PublisherRedemp
             <th>Decided</th>
             <th>Credits</th>
             <th>Worth</th>
+            <th>Order total</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -32,6 +33,7 @@ export function RedemptionsTable({ redemptions }: { redemptions: PublisherRedemp
               <td>{r.decidedAt ? formatDateTime(r.decidedAt) : "—"}</td>
               <td>{formatCount(r.amountCredits)}</td>
               <td>{formatPaise(r.amountPaise)}</td>
+              <td>{r.orderTotalPaise === undefined ? "—" : formatPaise(r.orderTotalPaise)}</td>
               <td>
                 <StatusPill text={labelOf(r.status)} tone={redemptionStatusTone(r.status)} />
               </td>

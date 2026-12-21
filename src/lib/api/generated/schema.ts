@@ -247,7 +247,9 @@ export interface paths {
         put?: never;
         /**
          * Spend the reserved credits (order placed)
-         * @description Confirming a confirmed redemption returns it unchanged.
+         * @description Confirming a confirmed redemption returns it unchanged, keeping the order
+         *     total sent the first time. The body is optional; send `orderTotalPaise`,
+         *     the whole order's value, to let the publisher see sales driven by credits.
          */
         post: operations["confirmRedemption"];
         delete?: never;
@@ -941,6 +943,9 @@ export interface paths {
          *     - `usersVerified`: users with at least one engagement verified and not
          *       reversed; `repeatUsers` those with more than one; `verified` counts
          *       those engagements.
+         *     - `activeUsers`: users who opened an SDK session, gig or not, counted
+         *       on the business day the session started. The campaign filter does
+         *       not apply to it.
          */
         get: operations["getDashboardAudienceReport"];
         put?: never;
@@ -970,6 +975,32 @@ export interface paths {
          *     day and per placement, so no client has to add money up.
          */
         get: operations["getDashboardEarningsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/reports/commerce": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Orders the caller's publisher's users paid for partly with credits, by day
+         * @description Publisher users only, for their own publisher. Counts confirmed
+         *     redemptions on the business day they were confirmed. `orderTotalPaise`
+         *     adds up the order totals partners sent; `ordersWithTotal` says how many
+         *     orders came with one. `averageOrderPaise` and `creditShareBasisPoints`
+         *     (the share of those orders' value paid with credits) are worked out here
+         *     and are absent when no order came with a total. Redemptions belong to no
+         *     app, so the report takes no app or campaign filter.
+         */
+        get: operations["getDashboardCommerceReport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2342,6 +2373,8 @@ export interface components {
             to: string;
             totals: {
                 /** Format: int64 */
+                activeUsers: number;
+                /** Format: int64 */
                 usersReached: number;
                 /** Format: int64 */
                 usersStarted: number;
@@ -2355,6 +2388,8 @@ export interface components {
             days: {
                 /** Format: date */
                 day: string;
+                /** Format: int64 */
+                activeUsers: number;
                 /** Format: int64 */
                 usersReached: number;
                 /** Format: int64 */
@@ -2375,6 +2410,37 @@ export interface components {
              * @description earnedPaise per verified engagement, to the nearest paisa (halves up). Absent when nothing was verified.
              */
             earnedPerVerifiedPaise?: number;
+        };
+        CommerceCounts: {
+            /** Format: int64 */
+            confirmedRedemptions: number;
+            /** Format: int64 */
+            ordersWithTotal: number;
+            /** Format: int64 */
+            orderTotalPaise: number;
+            /** Format: int64 */
+            redeemedPaise: number;
+            /**
+             * Format: int64
+             * @description orderTotalPaise per order with a total, to the nearest paisa (halves up).
+             */
+            averageOrderPaise?: number;
+            /**
+             * Format: int64
+             * @description Credits' worth spent on orders with a total, per 10,000 of those orders' value.
+             */
+            creditShareBasisPoints?: number;
+        };
+        CommerceReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            totals: components["schemas"]["CommerceCounts"];
+            days: ({
+                /** Format: date */
+                day: string;
+            } & components["schemas"]["CommerceCounts"])[];
         };
         EarningsReport: {
             /** Format: date */
@@ -2463,6 +2529,11 @@ export interface components {
             amountCredits: number;
             /** Format: int64 */
             amountPaise: number;
+            /**
+             * Format: int64
+             * @description The whole order's value, when the partner sent it on confirming.
+             */
+            orderTotalPaise?: number;
             status: components["schemas"]["RedemptionStatus"];
             /** Format: date-time */
             createdAt: string;
@@ -3057,6 +3128,11 @@ export interface components {
              * @description amountCredits times the credit's valuePaise at reservation time.
              */
             amountPaise: number;
+            /**
+             * Format: int64
+             * @description The whole order's value, when the partner sent it on confirming.
+             */
+            orderTotalPaise?: number;
             /** Format: date-time */
             createdAt: string;
             /**
@@ -3064,6 +3140,13 @@ export interface components {
              * @description When an unconfirmed reservation is released.
              */
             expiresAt: string;
+        };
+        ConfirmRedemptionRequest: {
+            /**
+             * Format: int64
+             * @description The whole order's value in paise, credits included.
+             */
+            orderTotalPaise?: number;
         };
         EventBatch: {
             events: components["schemas"]["SdkEvent"][];
@@ -3749,7 +3832,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmRedemptionRequest"];
+            };
+        };
         responses: {
             /** @description Redemption confirmed */
             200: {
@@ -3760,6 +3847,7 @@ export interface operations {
                     "application/json": components["schemas"]["Redemption"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
@@ -4721,6 +4809,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EarningsReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getDashboardCommerceReport: {
+        parameters: {
+            query: {
+                /** @description First day, included, in the business time zone. */
+                from: components["parameters"]["SummaryFrom"];
+                /** @description Last day, included. The range may span at most the server's limit (92 days unless configured). */
+                to: components["parameters"]["SummaryTo"];
+                environment?: components["parameters"]["SummaryEnvironment"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report, possibly with no days */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommerceReport"];
                 };
             };
             400: components["responses"]["BadRequest"];

@@ -423,11 +423,20 @@ paths:
       tags: [redemptions]
       operationId: confirmRedemption
       summary: Spend the reserved credits (order placed)
-      description: Confirming a confirmed redemption returns it unchanged.
+      description: |
+        Confirming a confirmed redemption returns it unchanged, keeping the order
+        total sent the first time. The body is optional; send `orderTotalPaise`,
+        the whole order's value, to let the publisher see sales driven by credits.
       security:
         - partnerSecret: []
       parameters:
         - $ref: "#/components/parameters/RedemptionId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmRedemptionRequest"
       responses:
         "200":
           description: Redemption confirmed
@@ -435,6 +444,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Redemption"
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
@@ -1548,6 +1559,9 @@ paths:
         - `usersVerified`: users with at least one engagement verified and not
           reversed; `repeatUsers` those with more than one; `verified` counts
           those engagements.
+        - `activeUsers`: users who opened an SDK session, gig or not, counted
+          on the business day the session started. The campaign filter does
+          not apply to it.
       security:
         - adminToken: []
       parameters:
@@ -1601,6 +1615,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EarningsReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/reports/commerce:
+    get:
+      tags: [admin]
+      operationId: getDashboardCommerceReport
+      summary: Orders the caller's publisher's users paid for partly with credits, by day
+      description: |
+        Publisher users only, for their own publisher. Counts confirmed
+        redemptions on the business day they were confirmed. `orderTotalPaise`
+        adds up the order totals partners sent; `ordersWithTotal` says how many
+        orders came with one. `averageOrderPaise` and `creditShareBasisPoints`
+        (the share of those orders' value paid with credits) are worked out here
+        and are absent when no order came with a total. Redemptions belong to no
+        app, so the report takes no app or campaign filter.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/SummaryFrom"
+        - $ref: "#/components/parameters/SummaryTo"
+        - $ref: "#/components/parameters/SummaryEnvironment"
+      responses:
+        "200":
+          description: The report, possibly with no days
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommerceReport"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -4470,8 +4519,9 @@ components:
         to: {type: string, format: date}
         totals:
           type: object
-          required: [usersReached, usersStarted, usersVerified, repeatUsers, verified]
+          required: [usersReached, usersStarted, usersVerified, repeatUsers, verified, activeUsers]
           properties:
+            activeUsers: {type: integer, format: int64, minimum: 0}
             usersReached: {type: integer, format: int64, minimum: 0}
             usersStarted: {type: integer, format: int64, minimum: 0}
             usersVerified: {type: integer, format: int64, minimum: 0}
@@ -4481,9 +4531,10 @@ components:
           type: array
           items:
             type: object
-            required: [day, usersReached, usersVerified]
+            required: [day, usersReached, usersVerified, activeUsers]
             properties:
               day: {type: string, format: date}
+              activeUsers: {type: integer, format: int64, minimum: 0}
               usersReached: {type: integer, format: int64, minimum: 0}
               usersVerified: {type: integer, format: int64, minimum: 0}
 
@@ -4500,6 +4551,43 @@ components:
           format: int64
           minimum: 0
           description: earnedPaise per verified engagement, to the nearest paisa (halves up). Absent when nothing was verified.
+
+    CommerceCounts:
+      type: object
+      required: [confirmedRedemptions, ordersWithTotal, orderTotalPaise, redeemedPaise]
+      properties:
+        confirmedRedemptions: {type: integer, format: int64, minimum: 0}
+        ordersWithTotal: {type: integer, format: int64, minimum: 0}
+        orderTotalPaise: {type: integer, format: int64, minimum: 0}
+        redeemedPaise: {type: integer, format: int64, minimum: 0}
+        averageOrderPaise:
+          type: integer
+          format: int64
+          minimum: 0
+          description: orderTotalPaise per order with a total, to the nearest paisa (halves up).
+        creditShareBasisPoints:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Credits' worth spent on orders with a total, per 10,000 of those orders' value.
+
+    CommerceReport:
+      type: object
+      required: [from, to, totals, days]
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        totals:
+          $ref: "#/components/schemas/CommerceCounts"
+        days:
+          type: array
+          items:
+            allOf:
+              - type: object
+                required: [day]
+                properties:
+                  day: {type: string, format: date}
+              - $ref: "#/components/schemas/CommerceCounts"
 
     EarningsReport:
       type: object
@@ -4628,6 +4716,11 @@ components:
           $ref: "#/components/schemas/Environment"
         amountCredits: {type: integer, format: int64, minimum: 1}
         amountPaise: {type: integer, format: int64, minimum: 1}
+        orderTotalPaise:
+          type: integer
+          format: int64
+          minimum: 1
+          description: The whole order's value, when the partner sent it on confirming.
         status:
           $ref: "#/components/schemas/RedemptionStatus"
         createdAt: {type: string, format: date-time}
@@ -5726,6 +5819,11 @@ components:
           type: integer
           format: int64
           description: amountCredits times the credit's valuePaise at reservation time.
+        orderTotalPaise:
+          type: integer
+          format: int64
+          minimum: 1
+          description: The whole order's value, when the partner sent it on confirming.
         createdAt:
           type: string
           format: date-time
@@ -5733,6 +5831,16 @@ components:
           type: string
           format: date-time
           description: When an unconfirmed reservation is released.
+
+    ConfirmRedemptionRequest:
+      type: object
+      properties:
+        orderTotalPaise:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 10000000000000
+          description: The whole order's value in paise, credits included.
 
     EventBatch:
       type: object
