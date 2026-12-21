@@ -459,3 +459,13 @@ main > h2 {
   font-size: 0.75rem;
   line-height: 1.4;
 }
+
+.sign-in {
+  max-width: 440px;
+  margin: 48px auto;
+  display: grid;
+  gap: 16px;
+}
+.sign-in details summary {
+  cursor: pointer;
+}

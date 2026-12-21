@@ -31,6 +31,9 @@ const doneMessages: Record<ActionDone, string> = {
   ticketOpened: "Your ticket is open. Mobtale's team is told and replies here.",
   ticketReplied: "Your reply is added.",
   ticketClosed: "The ticket is closed. A new reply opens it again.",
+  teamRoleSet: "Their role is changed. It applies to what they do next.",
+  teammateDisabled: "They're signed out and can't sign in again.",
+  passwordChanged: "Your password is changed. Other devices are signed out.",
 };
 
 const errorHints: Record<string, string> = {
@@ -69,6 +72,14 @@ const errorHints: Record<string, string> = {
   INVALID_TICKET:
     "Give a subject of up to 150 characters, pick a topic and describe the problem in up to 5,000 characters.",
   INVALID_MESSAGE: "Write a reply of 1 to 5,000 characters.",
+  INVALID_EMAIL: "Enter an email address like name@example.com.",
+  INVALID_PASSWORD: "Pick a password of 10 to 128 characters.",
+  PASSWORDS_DIFFER: "The two new passwords weren't the same.",
+  WRONG_PASSWORD: "Your current password wasn't right.",
+  EMAIL_TAKEN: "Someone already signs in with that email.",
+  LAST_OWNER: "Every account keeps at least one owner. Make someone else an owner first.",
+  TEAM_STATE_CONFLICT: "That doesn't apply to this person now. Reload to see where they stand.",
+  READ_ONLY: "Viewers can look but not change anything. An owner can give you the editor role.",
 };
 
 // The query string is user-editable, so only well-formed codes and ids are shown.

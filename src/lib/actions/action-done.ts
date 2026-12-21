@@ -26,4 +26,7 @@ export type ActionDone =
   | "announcementPosted"
   | "ticketOpened"
   | "ticketReplied"
-  | "ticketClosed";
+  | "ticketClosed"
+  | "teamRoleSet"
+  | "teammateDisabled"
+  | "passwordChanged";

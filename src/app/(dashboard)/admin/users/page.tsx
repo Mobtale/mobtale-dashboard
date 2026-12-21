@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ActionNoticeBanner } from "@/components/action-notice-banner";
 import { CreateDashboardUserForm } from "@/components/create-dashboard-user-form";
 import { DashboardUsersTable } from "@/components/dashboard-users-table";
+import { InviteDashboardUserForm } from "@/components/invite-dashboard-user-form";
 import type { ActionSearchParams } from "@/lib/actions/action-search-params";
 import { readActionNotice } from "@/lib/actions/read-action-notice";
 import { listAllBrands } from "@/lib/api/list-all-brands";
@@ -28,7 +29,10 @@ export default async function AdminUsersPage({
     <>
       <h1>Dashboard users</h1>
       <ActionNoticeBanner notice={readActionNotice(params)} />
-      <CreateDashboardUserForm brands={brands} publishers={publishers} />
+      <div className="forms">
+        <InviteDashboardUserForm brands={brands} publishers={publishers} />
+        <CreateDashboardUserForm brands={brands} publishers={publishers} />
+      </div>
       <DashboardUsersTable users={page.items} brands={brands} publishers={publishers} />
       {page.nextAfter && (
         <p>

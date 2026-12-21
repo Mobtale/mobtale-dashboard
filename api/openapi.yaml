@@ -1982,6 +1982,345 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /v1/auth/sign-in:
+    post:
+      tags: [admin]
+      operationId: signIn
+      summary: Sign in to the dashboard with an email and password
+      description: |
+        Returns a session token to send as the bearer token until `expiresAt`.
+        Ten wrong passwords in a row (configurable) lock the account for 15
+        minutes; every refusal reads the same.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignInRequest"
+      responses:
+        "200":
+          description: Done
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSession"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/SignInRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/auth/accept-invite:
+    post:
+      tags: [admin]
+      operationId: acceptInvite
+      summary: Set a password with an invite code and sign in
+      description: |
+        The code works once, until it expires, and only with the email it was
+        issued for. Case, dashes and spaces in the code don't matter.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInviteRequest"
+      responses:
+        "200":
+          description: Done
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSession"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/SignInRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/auth/sign-out:
+    post:
+      tags: [admin]
+      operationId: signOut
+      summary: End the bearer session
+      description: |
+        Signing out twice, with no token or with a dashboard user's own token
+        changes nothing and still succeeds.
+      security: []
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignedOut"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/me/password:
+    post:
+      tags: [admin]
+      operationId: changeDashboardPassword
+      summary: Change the caller's own password
+      description: |
+        Any user who signs in with a password, viewers too. Every other
+        session of the user ends.
+      security:
+        - adminToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasswordChanged"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/team:
+    get:
+      tags: [admin]
+      operationId: listDashboardTeam
+      summary: Everyone on the caller's brand or publisher
+      description: |
+        Brand and publisher users, oldest first, disabled ones included.
+      security:
+        - adminToken: []
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamList"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/team/invites:
+    post:
+      tags: [admin]
+      operationId: inviteTeammate
+      summary: Invite someone to the caller's brand or publisher
+      description: |
+        Owners only. The invite code is in this response only; pass it to the
+        person, who sets a password with it.
+      security:
+        - adminToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteTeammateRequest"
+      responses:
+        "201":
+          description: Invited
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssuedInvite"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/team/{userId}/role:
+    put:
+      tags: [admin]
+      operationId: setTeammateRole
+      summary: Give someone on the caller's team another role
+      description: |
+        Owners only. The last active owner stays an owner (`LAST_OWNER`).
+        Someone on another team reads as `NOT_FOUND`.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetTeamRoleRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardUser"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/team/{userId}/disable:
+    post:
+      tags: [admin]
+      operationId: disableTeammate
+      summary: Turn off someone on the caller's team
+      description: |
+        Owners only, and not for themselves. Their sessions end at once.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardUser"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/team/{userId}/invite:
+    post:
+      tags: [admin]
+      operationId: reinviteTeammate
+      summary: A new invite code for someone who has not set a password
+      description: |
+        Owners only. The old code stops working.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "201":
+          description: A new code
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssuedInvite"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/admin/invites:
+    post:
+      tags: [admin]
+      operationId: createInvite
+      summary: Invite someone to sign in with an email and password
+      description: |
+        Super admins only, usually for the first owner of a brand or a
+        publisher, who then invites their own team. A super admin is always an
+        owner. The invite code is in this response only.
+      security:
+        - adminToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInviteRequest"
+      responses:
+        "201":
+          description: Invited
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssuedInvite"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/admin/dashboard-users:
     post:
       tags: [admin]
@@ -3430,6 +3769,15 @@ components:
         $ref: "#/components/schemas/PartnerUserRef"
 
   responses:
+    SignInRefused:
+      description: |
+        `INVALID_CREDENTIALS` for a wrong email or password, or a locked
+        account; `INVALID_INVITE` for a wrong, used or expired invite code.
+        Both read the same whether the email exists or not.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
     AdminUnauthorized:
       description: Missing or wrong admin token (`INVALID_ADMIN_TOKEN`)
       content:
@@ -3437,7 +3785,9 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
     AdminForbidden:
-      description: The dashboard user's role may not use this route (`FORBIDDEN`)
+      description: |
+        The dashboard user's role may not use this route (`FORBIDDEN`), or
+        the user is a viewer, who only reads (`READ_ONLY`)
       content:
         application/json:
           schema:
@@ -3557,6 +3907,13 @@ components:
         - RATE_LIMITED
         - INTERNAL
         - NOT_READY
+        - INVALID_CREDENTIALS
+        - INVALID_INVITE
+        - READ_ONLY
+        - EMAIL_TAKEN
+        - LAST_OWNER
+        - TEAM_STATE_CONFLICT
+        - WRONG_PASSWORD
 
     HealthStatus:
       type: object
@@ -4460,7 +4817,7 @@ components:
 
     DashboardUser:
       type: object
-      required: [id, name, role, tokenPrefix, createdAt]
+      required: [id, name, role, tokenPrefix, teamRole, invited, createdAt]
       properties:
         id:
           type: string
@@ -4474,7 +4831,15 @@ components:
           type: string
         tokenPrefix:
           type: string
-          description: The start of the token, to tell tokens apart.
+          description: The start of the token, to tell tokens apart. Empty for a user who signs in with a password only.
+        email:
+          type: string
+          description: Set for a user who signs in with an email and password.
+        teamRole:
+          $ref: "#/components/schemas/TeamRole"
+        invited:
+          type: boolean
+          description: True until an invited user has set their password.
         createdAt:
           type: string
           format: date-time
@@ -4506,7 +4871,7 @@ components:
 
     DashboardActor:
       type: object
-      required: [id, name, role]
+      required: [id, name, role, teamRole]
       properties:
         id:
           type: string
@@ -4518,6 +4883,137 @@ components:
           type: string
         publisherId:
           type: string
+        teamRole:
+          $ref: "#/components/schemas/TeamRole"
+
+    TeamRole:
+      type: string
+      enum: [owner, editor, viewer]
+      description: Within a brand or publisher. Owners also manage the team; viewers only read.
+
+    SignInRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AcceptInviteRequest:
+      type: object
+      required: [email, inviteCode, password]
+      properties:
+        email:
+          type: string
+        inviteCode:
+          type: string
+        password:
+          type: string
+          minLength: 10
+          maxLength: 128
+
+    DashboardSession:
+      type: object
+      required: [sessionToken, expiresAt, user]
+      properties:
+        sessionToken:
+          type: string
+          description: Send it as the bearer token. Shown only here.
+        expiresAt:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/DashboardActor"
+
+    SignedOut:
+      type: object
+      required: [signedOut]
+      properties:
+        signedOut:
+          type: boolean
+          enum: [true]
+
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 10
+          maxLength: 128
+
+    PasswordChanged:
+      type: object
+      required: [changed]
+      properties:
+        changed:
+          type: boolean
+          enum: [true]
+
+    TeamList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardUser"
+
+    InviteTeammateRequest:
+      type: object
+      required: [name, email, teamRole]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+        teamRole:
+          $ref: "#/components/schemas/TeamRole"
+
+    CreateInviteRequest:
+      type: object
+      required: [name, email, role]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+        role:
+          $ref: "#/components/schemas/DashboardRole"
+        brandId:
+          type: string
+        publisherId:
+          type: string
+        teamRole:
+          $ref: "#/components/schemas/TeamRole"
+          description: Owner unless set; always owner for a super admin.
+
+    SetTeamRoleRequest:
+      type: object
+      required: [teamRole]
+      properties:
+        teamRole:
+          $ref: "#/components/schemas/TeamRole"
+
+    IssuedInvite:
+      type: object
+      required: [user, inviteCode, expiresAt]
+      properties:
+        user:
+          $ref: "#/components/schemas/DashboardUser"
+        inviteCode:
+          type: string
+          description: Shown only here, such as 7KQ2-M9XA-4HT1. The person types it with their email to set a password.
+        expiresAt:
+          type: string
+          format: date-time
 
     AuditEntry:
       type: object

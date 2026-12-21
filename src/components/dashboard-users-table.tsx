@@ -24,7 +24,7 @@ export function DashboardUsersTable({
           <th>Name</th>
           <th>Role</th>
           <th>Sees</th>
-          <th>Token starts with</th>
+          <th>Signs in with</th>
           <th>Added</th>
           <th>Disabled</th>
           <th />
@@ -43,7 +43,14 @@ export function DashboardUsersTable({
                   : "Everything"}
             </td>
             <td>
-              <code>{user.tokenPrefix}</code>
+              {user.email ? (
+                <>
+                  {user.email}
+                  {user.invited ? <span className="label"> (invited)</span> : null}
+                </>
+              ) : (
+                <code>{user.tokenPrefix}</code>
+              )}
             </td>
             <td>{formatDateTime(user.createdAt)}</td>
             <td>{user.disabledAt ? formatDateTime(user.disabledAt) : "No"}</td>
@@ -53,7 +60,7 @@ export function DashboardUsersTable({
                   <input type="hidden" name="userId" value={user.id} />
                   <label className="confirm">
                     <input type="checkbox" name="confirmed" required />
-                    Their token stops working
+                    They're signed out at once
                   </label>
                   <button type="submit" className="danger-button">
                     Disable

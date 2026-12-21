@@ -64,10 +64,13 @@ npm run typecheck && npm test && npm run build
    Support (brands and publishers open tickets, Super Admins answer; reply,
    close). Shared views under each role's own path (`roleBasePath`).
    Super Admins set each brand's advertising category on Brands.
+   Sign-in with email and password (`/login`), an invite code sets the
+   password (`/login/invite`), Team for brand and publisher owners (invite,
+   role, new code, disable), Account to change the password; sign-out ends
+   the backend session. Dashboard tokens still sign in, under a fold.
 6. Audit log view and engagement reversal for Super Admin.
 7. Pagination on every list (`nextCursor`).
 
 ## Open questions
 
 - Hosting (assume a container next to the API, behind the same domain)
-- Sign-in: decided on email and password, with each brand and publisher owner inviting teammates; not built yet

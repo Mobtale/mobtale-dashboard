@@ -1189,6 +1189,215 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in to the dashboard with an email and password
+         * @description Returns a session token to send as the bearer token until `expiresAt`.
+         *     Ten wrong passwords in a row (configurable) lock the account for 15
+         *     minutes; every refusal reads the same.
+         */
+        post: operations["signIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/accept-invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a password with an invite code and sign in
+         * @description The code works once, until it expires, and only with the email it was
+         *     issued for. Case, dashes and spaces in the code don't matter.
+         */
+        post: operations["acceptInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End the bearer session
+         * @description Signing out twice, with no token or with a dashboard user's own token
+         *     changes nothing and still succeeds.
+         */
+        post: operations["signOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change the caller's own password
+         * @description Any user who signs in with a password, viewers too. Every other
+         *     session of the user ends.
+         */
+        post: operations["changeDashboardPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Everyone on the caller's brand or publisher
+         * @description Brand and publisher users, oldest first, disabled ones included.
+         */
+        get: operations["listDashboardTeam"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/team/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite someone to the caller's brand or publisher
+         * @description Owners only. The invite code is in this response only; pass it to the
+         *     person, who sets a password with it.
+         */
+        post: operations["inviteTeammate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/team/{userId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Give someone on the caller's team another role
+         * @description Owners only. The last active owner stays an owner (`LAST_OWNER`).
+         *     Someone on another team reads as `NOT_FOUND`.
+         */
+        put: operations["setTeammateRole"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/team/{userId}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn off someone on the caller's team
+         * @description Owners only, and not for themselves. Their sessions end at once.
+         */
+        post: operations["disableTeammate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/team/{userId}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A new invite code for someone who has not set a password
+         * @description Owners only. The old code stops working.
+         */
+        post: operations["reinviteTeammate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite someone to sign in with an email and password
+         * @description Super admins only, usually for the first owner of a brand or a
+         *     publisher, who then invites their own team. A super admin is always an
+         *     owner. The invite code is in this response only.
+         */
+        post: operations["createInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/dashboard-users": {
         parameters: {
             query?: never;
@@ -1860,7 +2069,7 @@ export interface components {
             retryable: boolean;
         };
         /** @enum {string} */
-        ErrorCode: "INVALID_REQUEST" | "INVALID_API_SECRET" | "INVALID_ADMIN_TOKEN" | "FORBIDDEN" | "AUDIT_UNAVAILABLE" | "SESSION_EXPIRED" | "NOT_FOUND" | "DELIVERY_INVALID" | "START_TOKEN_INVALID" | "FRAUD_DETECTED" | "DAILY_CAP_REACHED" | "BUDGET_EXHAUSTED" | "INSUFFICIENT_CREDITS" | "REDEMPTION_NOT_RESERVED" | "ENGAGEMENT_NOT_VERIFIED" | "REVERSAL_NOT_COVERED" | "PAYOUT_EXCEEDS_PAYABLE" | "IDEMPOTENCY_CONFLICT" | "CAMPAIGN_STATE_CONFLICT" | "SDK_VERSION_UNSUPPORTED" | "RATE_LIMITED" | "INTERNAL" | "NOT_READY";
+        ErrorCode: "INVALID_REQUEST" | "INVALID_API_SECRET" | "INVALID_ADMIN_TOKEN" | "FORBIDDEN" | "AUDIT_UNAVAILABLE" | "SESSION_EXPIRED" | "NOT_FOUND" | "DELIVERY_INVALID" | "START_TOKEN_INVALID" | "FRAUD_DETECTED" | "DAILY_CAP_REACHED" | "BUDGET_EXHAUSTED" | "INSUFFICIENT_CREDITS" | "REDEMPTION_NOT_RESERVED" | "ENGAGEMENT_NOT_VERIFIED" | "REVERSAL_NOT_COVERED" | "PAYOUT_EXCEEDS_PAYABLE" | "IDEMPOTENCY_CONFLICT" | "CAMPAIGN_STATE_CONFLICT" | "SDK_VERSION_UNSUPPORTED" | "RATE_LIMITED" | "INTERNAL" | "NOT_READY" | "INVALID_CREDENTIALS" | "INVALID_INVITE" | "READ_ONLY" | "EMAIL_TAKEN" | "LAST_OWNER" | "TEAM_STATE_CONFLICT" | "WRONG_PASSWORD";
         HealthStatus: {
             /** @enum {string} */
             status: "ok" | "ready";
@@ -2353,8 +2562,13 @@ export interface components {
             role: components["schemas"]["DashboardRole"];
             brandId?: string;
             publisherId?: string;
-            /** @description The start of the token, to tell tokens apart. */
+            /** @description The start of the token, to tell tokens apart. Empty for a user who signs in with a password only. */
             tokenPrefix: string;
+            /** @description Set for a user who signs in with an email and password. */
+            email?: string;
+            teamRole: components["schemas"]["TeamRole"];
+            /** @description True until an invited user has set their password. */
+            invited: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2376,6 +2590,67 @@ export interface components {
             role: components["schemas"]["DashboardRole"];
             brandId?: string;
             publisherId?: string;
+            teamRole: components["schemas"]["TeamRole"];
+        };
+        /**
+         * @description Within a brand or publisher. Owners also manage the team; viewers only read.
+         * @enum {string}
+         */
+        TeamRole: "owner" | "editor" | "viewer";
+        SignInRequest: {
+            email: string;
+            password: string;
+        };
+        AcceptInviteRequest: {
+            email: string;
+            inviteCode: string;
+            password: string;
+        };
+        DashboardSession: {
+            /** @description Send it as the bearer token. Shown only here. */
+            sessionToken: string;
+            /** Format: date-time */
+            expiresAt: string;
+            user: components["schemas"]["DashboardActor"];
+        };
+        SignedOut: {
+            /** @enum {boolean} */
+            signedOut: true;
+        };
+        ChangePasswordRequest: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        PasswordChanged: {
+            /** @enum {boolean} */
+            changed: true;
+        };
+        TeamList: {
+            items: components["schemas"]["DashboardUser"][];
+        };
+        InviteTeammateRequest: {
+            name: string;
+            email: string;
+            teamRole: components["schemas"]["TeamRole"];
+        };
+        CreateInviteRequest: {
+            name: string;
+            email: string;
+            role: components["schemas"]["DashboardRole"];
+            brandId?: string;
+            publisherId?: string;
+            /** @description Owner unless set; always owner for a super admin. */
+            teamRole?: components["schemas"]["TeamRole"];
+        };
+        SetTeamRoleRequest: {
+            teamRole: components["schemas"]["TeamRole"];
+        };
+        IssuedInvite: {
+            user: components["schemas"]["DashboardUser"];
+            /** @description Shown only here, such as 7KQ2-M9XA-4HT1. The person types it with their email to set a password. */
+            inviteCode: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         AuditEntry: {
             /** Format: int64 */
@@ -2971,6 +3246,19 @@ export interface components {
         };
     };
     responses: {
+        /**
+         * @description `INVALID_CREDENTIALS` for a wrong email or password, or a locked
+         *     account; `INVALID_INVITE` for a wrong, used or expired invite code.
+         *     Both read the same whether the email exists or not.
+         */
+        SignInRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
         /** @description Missing or wrong admin token (`INVALID_ADMIN_TOKEN`) */
         AdminUnauthorized: {
             headers: {
@@ -2980,7 +3268,10 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description The dashboard user's role may not use this route (`FORBIDDEN`) */
+        /**
+         * @description The dashboard user's role may not use this route (`FORBIDDEN`), or
+         *     the user is a viewer, who only reads (`READ_ONLY`)
+         */
         AdminForbidden: {
             headers: {
                 [name: string]: unknown;
@@ -4730,6 +5021,289 @@ export interface operations {
             401: components["responses"]["AdminUnauthorized"];
             403: components["responses"]["AdminForbidden"];
             404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    signIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInRequest"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["SignInRefused"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    acceptInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["SignInRefused"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    signOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedOut"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+        };
+    };
+    changeDashboardPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordChanged"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            409: components["responses"]["Conflict"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    listDashboardTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamList"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    inviteTeammate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteTeammateRequest"];
+            };
+        };
+        responses: {
+            /** @description Invited */
+            201: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedInvite"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            409: components["responses"]["Conflict"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    setTeammateRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTeamRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardUser"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    disableTeammate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardUser"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    reinviteTeammate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A new code */
+            201: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedInvite"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    createInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Invited */
+            201: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedInvite"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["AuditUnavailable"];
         };

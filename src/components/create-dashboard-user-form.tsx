@@ -16,8 +16,11 @@ export function CreateDashboardUserForm({ brands, publishers }: { brands: AdminB
   const [state, formAction, pending] = useActionState(createDashboardUserFromForm, idle);
   return (
     <form action={formAction} className="card form">
-      <h2>Add a dashboard user</h2>
-      <p className="label">A brand user sees only its brand, a publisher user only its publisher.</p>
+      <h2>Add a token user</h2>
+      <p className="label">
+        For scripts and testing: a long-lived token instead of a password. A brand user sees only its brand, a publisher
+        user only its publisher.
+      </p>
       <label htmlFor="userName">Name</label>
       <input id="userName" name="name" required maxLength={userNameMaxLength} />
       <label htmlFor="role">Role</label>

@@ -14,9 +14,13 @@ it.each([
       "/admin/reports",
       "/admin/support",
       "/admin/notifications",
+      "/admin/account",
     ],
   ],
-  ["brand", ["/brand/campaigns", "/brand/reports", "/brand/support", "/brand/notifications"]],
+  [
+    "brand",
+    ["/brand/campaigns", "/brand/reports", "/brand/support", "/brand/notifications", "/brand/team", "/brand/account"],
+  ],
   [
     "publisher",
     [
@@ -30,6 +34,8 @@ it.each([
       "/publisher/reports",
       "/publisher/support",
       "/publisher/notifications",
+      "/publisher/team",
+      "/publisher/account",
     ],
   ],
 ] as const)("%s sees %j, all of which it may open", (role, expected) => {
