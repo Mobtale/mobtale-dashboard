@@ -7,6 +7,7 @@ export type ActionDone =
   | "resumed"
   | "ended"
   | "brandCreated"
+  | "brandCategorySet"
   | "publisherCreated"
   | "appCreated"
   | "placementCreated"
@@ -14,6 +15,8 @@ export type ActionDone =
   | "brandUnblocked"
   | "ownBrandBlocked"
   | "ownBrandUnblocked"
+  | "ownCategoryBlocked"
+  | "ownCategoryUnblocked"
   | "keyRevoked"
   | "campaignCreated"
   | "userDisabled";

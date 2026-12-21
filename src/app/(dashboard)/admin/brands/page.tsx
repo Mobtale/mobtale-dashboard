@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ActionNoticeBanner } from "@/components/action-notice-banner";
 import { CreateBrandForm } from "@/components/create-brand-form";
+import { SetBrandCategoryForm } from "@/components/set-brand-category-form";
 import type { ActionSearchParams } from "@/lib/actions/action-search-params";
 import { readActionNotice } from "@/lib/actions/read-action-notice";
 import { listBrands } from "@/lib/api/list-brands";
@@ -30,6 +31,7 @@ export default async function AdminBrandsPage({
           <thead>
             <tr>
               <th>Name</th>
+              <th>Advertising category</th>
               <th>Id</th>
               <th>Added</th>
             </tr>
@@ -38,6 +40,9 @@ export default async function AdminBrandsPage({
             {page.items.map((brand) => (
               <tr key={brand.brandId}>
                 <td>{brand.name}</td>
+                <td>
+                  <SetBrandCategoryForm brand={brand} />
+                </td>
                 <td>
                   <code>{brand.brandId}</code>
                 </td>
