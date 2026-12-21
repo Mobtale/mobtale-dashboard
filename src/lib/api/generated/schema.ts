@@ -1167,8 +1167,12 @@ export interface paths {
          * End a campaign for good
          * @description Moves `draft`, `active` or `paused` to `ended`. Ending is final.
          *     Whatever is left of the budget goes back to the brand in the same
-         *     database transaction, and `refundedAt` is set: the campaign is ended
-         *     and refunded, or neither. The worker also ends campaigns whose
+         *     database transaction: the campaign is ended and refunded, or neither.
+         *     Budget still held for gigs users have been offered or have started
+         *     is kept back, so those users are paid if they complete; `budgetPaise`
+         *     shows it. With nothing held, `refundedAt` is set at once. Otherwise
+         *     the worker refunds the rest and sets `refundedAt` once those gigs
+         *     have all completed or expired. The worker also ends campaigns whose
          *     `endsAt` has passed, the same way.
          *     Any other starting status is `CAMPAIGN_STATE_CONFLICT`.
          */
@@ -1687,7 +1691,9 @@ export interface components {
             endedAt?: string;
             /**
              * Format: date-time
-             * @description When the budget left at the end went back to the brand.
+             * @description When the last of the budget went back to the brand. Missing on an
+             *     ended campaign while budget is still kept back for gigs in
+             *     progress.
              */
             refundedAt?: string;
         };

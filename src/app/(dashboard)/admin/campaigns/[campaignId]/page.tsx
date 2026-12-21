@@ -15,6 +15,7 @@ import { requireSignedInActor } from "@/lib/auth/require-signed-in-actor";
 import { campaignActionsForStatus } from "@/lib/campaigns/campaign-actions-for-status";
 import { canFundCampaign } from "@/lib/campaigns/can-fund-campaign";
 import { isCampaignId } from "@/lib/campaigns/is-campaign-id";
+import { isRefundPending } from "@/lib/campaigns/is-refund-pending";
 import { newFundIdempotencyKey } from "@/lib/campaigns/new-fund-idempotency-key";
 import { formatDateTime } from "@/lib/format/format-date-time";
 import { formatPaise } from "@/lib/format/format-paise";
@@ -59,6 +60,7 @@ export default async function AdminCampaignPage({
         <StatCard label="Starts" value={formatDateTime(campaign.startsAt)} />
         {campaign.endsAt && <StatCard label="Ends" value={formatDateTime(campaign.endsAt)} />}
         {campaign.refundedAt && <StatCard label="Budget refunded" value={formatDateTime(campaign.refundedAt)} />}
+        {isRefundPending(campaign) && <StatCard label="Refund" value="After gigs in progress finish" />}
       </div>
       <p className="label">
         Brand {nameOrId(brandName, campaign.brandId)} · Placements {placementLabels.join(", ")}
