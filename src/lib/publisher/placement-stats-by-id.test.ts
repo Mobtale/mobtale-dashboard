@@ -32,6 +32,7 @@ it("adds request counts per placement and takes earnings as the backend added th
     from: "2026-12-20",
     to: "2026-12-21",
     totals: { verified: 3, reversed: 0, earnedPaise: 900, reversedPaise: 0 },
+    impressions: 0,
     days: [],
     rows: [],
     placements: [

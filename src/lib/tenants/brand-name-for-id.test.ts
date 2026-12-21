@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { brandNameForId } from "./brand-name-for-id";
 
-const brands = [{ brandId: "brd_1", name: "Acme", createdAt: "2026-12-18T00:00:00Z" }];
+const brands = [{ brandId: "brd_1", name: "Acme", category: "other" as const, createdAt: "2026-12-18T00:00:00Z" }];
 
 it.each([
   ["brd_1", "Acme"],

@@ -905,6 +905,522 @@ paths:
           $ref: "#/components/responses/AdminForbidden"
         "500":
           $ref: "#/components/responses/InternalError"
+    post:
+      tags: [admin]
+      operationId: createDashboardApp
+      summary: Add an app to the caller's publisher
+      description: |
+        Publisher users only. The app starts with no placements and no API keys.
+      security:
+        - adminToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAppRequest"
+      responses:
+        "201":
+          description: App created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/App"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/apps/{appId}/placements:
+    post:
+      tags: [admin]
+      operationId: createDashboardPlacement
+      summary: Add a placement to one of the caller's publisher's apps
+      description: |
+        Publisher users only. An app of another publisher reads as `NOT_FOUND`.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/AppId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePlacementRequest"
+      responses:
+        "201":
+          description: Placement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPlacement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/placements/{placementId}/pause:
+    post:
+      tags: [admin]
+      operationId: pauseDashboardPlacement
+      summary: Stop gigs in one of the caller's publisher's placements
+      description: |
+        Publisher users only. From the next ad request on, the placement gets no gigs until resumed. Pausing a paused placement changes nothing. Another publisher's placement reads as `NOT_FOUND`.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/PlacementId"
+      responses:
+        "200":
+          description: The placement, with `pausedAt`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPlacement"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/placements/{placementId}/resume:
+    post:
+      tags: [admin]
+      operationId: resumeDashboardPlacement
+      summary: Let gigs back into a paused placement
+      description: |
+        Publisher users only. Resuming a placement that is not paused changes nothing.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/PlacementId"
+      responses:
+        "200":
+          description: The placement, without `pausedAt`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPlacement"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/apps/{appId}/api-credentials:
+    get:
+      tags: [admin]
+      operationId: listDashboardApiCredentials
+      summary: API keys of one of the caller's publisher's apps
+      description: |
+        Publisher users only. Prefixes only; secrets are never stored or shown again.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/AppId"
+      responses:
+        "200":
+          description: The app's keys, revoked ones included
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiCredentialList"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags: [admin]
+      operationId: issueDashboardApiCredential
+      summary: Issue an API key for one of the caller's publisher's apps
+      description: |
+        Publisher users only. The secret is in this response only; Mobtale stores a hash.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/AppId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IssueApiCredentialRequest"
+      responses:
+        "201":
+          description: Key issued; `secret` is shown only now
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssuedApiCredential"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/api-credentials/{credentialId}/revoke:
+    post:
+      tags: [admin]
+      operationId: revokeDashboardApiCredential
+      summary: Revoke an API key of one of the caller's publisher's apps
+      description: |
+        Publisher users only. Partner calls with the key fail from then on. Another publisher's key reads as `NOT_FOUND`.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/CredentialId"
+      responses:
+        "200":
+          description: The revoked key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiCredential"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/notifications:
+    get:
+      tags: [admin]
+      operationId: listDashboardNotifications
+      summary: The caller's notifications, newest first
+      description: |
+        Brand users see their brand's, publisher users their publisher's,
+        and super admins Mobtale's own. Each user has their own
+        `unreadCount`: what arrived since they last marked all read.
+      security:
+        - adminToken: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page of notifications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/notifications/read:
+    post:
+      tags: [admin]
+      operationId: markDashboardNotificationsRead
+      summary: Mark every notification so far read, for the caller alone
+      description: |
+        Teammates keep their own unread counts.
+      security:
+        - adminToken: []
+      responses:
+        "200":
+          description: Marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationsRead"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/announcements:
+    get:
+      tags: [admin]
+      operationId: listDashboardAnnouncements
+      summary: Mobtale's announcements for the caller, newest first
+      description: |
+        Those for everyone and those for the caller's audience: brands or
+        publishers. Super admins see all of them.
+      security:
+        - adminToken: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page of announcements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnnouncementPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/admin/announcements:
+    post:
+      tags: [admin]
+      operationId: postAnnouncement
+      summary: Post an announcement to everyone, brands or publishers
+      description: |
+        Super admins only. It shows at once on the dashboards of its audience.
+      security:
+        - adminToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostAnnouncementRequest"
+      responses:
+        "201":
+          description: Posted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/support-tickets:
+    get:
+      tags: [admin]
+      operationId: listSupportTickets
+      summary: Support tickets the caller can see, most recently changed first
+      description: |
+        Brand and publisher users see their own brand's or publisher's tickets; super admins see every ticket.
+      security:
+        - adminToken: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/SupportTicketStatus"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page of tickets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicketPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags: [admin]
+      operationId: openSupportTicket
+      summary: Open a support ticket for the caller's brand or publisher
+      description: |
+        Brand and publisher users only; super admins answer tickets and get `FORBIDDEN` here. Mobtale's team is told in its dashboard.
+      security:
+        - adminToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenSupportTicketRequest"
+      responses:
+        "201":
+          description: Ticket opened, with its first message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportConversation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/support-tickets/{ticketId}:
+    get:
+      tags: [admin]
+      operationId: getSupportTicket
+      summary: A support ticket with its messages, oldest first
+      description: |
+        Another brand's or publisher's ticket reads as `NOT_FOUND`.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+      responses:
+        "200":
+          description: The ticket and its messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportConversation"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/support-tickets/{ticketId}/messages:
+    post:
+      tags: [admin]
+      operationId: replyToSupportTicket
+      summary: Reply on a support ticket
+      description: |
+        A super admin's reply makes the ticket `answered` and tells the brand or publisher; a customer's reply makes it `open`, also when it was closed, and tells Mobtale.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportReplyRequest"
+      responses:
+        "201":
+          description: The ticket and all its messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportConversation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/support-tickets/{ticketId}/close:
+    post:
+      tags: [admin]
+      operationId: closeSupportTicket
+      summary: Close a support ticket
+      description: |
+        Either side may close it. Closing a closed ticket changes nothing.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/TicketId"
+      responses:
+        "200":
+          description: The closed ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
 
   /v1/dashboard/integration:
     get:
@@ -1308,6 +1824,91 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /v1/dashboard/blocked-categories:
+    get:
+      tags: [admin]
+      operationId: listDashboardBlockedCategories
+      summary: Advertising categories the caller's publisher keeps out of its apps
+      description: |
+        Publisher users only, for their own publisher. Also lists every
+        category there is, so the dashboard can show each with its state.
+        A brand whose category is blocked is left out of ad requests just as
+        a brand blocked by name is.
+      security:
+        - adminToken: []
+      responses:
+        "200":
+          description: Every category and the blocked ones
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockedCategories"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/dashboard/blocked-categories/{category}:
+    parameters:
+      - name: category
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/BrandCategory"
+    put:
+      tags: [admin]
+      operationId: blockDashboardCategory
+      summary: Keep every brand of a category out of the caller's publisher's apps
+      description: |
+        Publisher users only, for their own publisher. Takes effect on the
+        next ad request. Blocking a category that is already blocked changes nothing.
+      security:
+        - adminToken: []
+      responses:
+        "200":
+          description: Every category and the blocked ones after the change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockedCategories"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags: [admin]
+      operationId: unblockDashboardCategory
+      summary: Let a category's brands back into the caller's publisher's apps
+      description: |
+        Publisher users only, for their own publisher. Brands the publisher
+        blocks by name stay blocked. Unblocking a category that is not
+        blocked changes nothing.
+      security:
+        - adminToken: []
+      responses:
+        "200":
+          description: Every category and the blocked ones after the change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockedCategories"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/dashboard/webhook-endpoints:
     get:
       tags: [admin]
@@ -1693,6 +2294,44 @@ paths:
           $ref: "#/components/responses/AdminForbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/admin/brands/{brandId}/category:
+    put:
+      tags: [admin]
+      operationId: setAdminBrandCategory
+      summary: Move a brand to another advertising category
+      description: |
+        Publishers that block the new category stop showing the brand's
+        gigs from the next ad request on.
+      security:
+        - adminToken: []
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetBrandCategoryRequest"
+      responses:
+        "200":
+          description: The brand after the change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBrand"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/AdminUnauthorized"
+        "403":
+          $ref: "#/components/responses/AdminForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuditUnavailable"
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -2708,6 +3347,12 @@ components:
       required: true
       schema:
         type: string
+    TicketId:
+      name: ticketId
+      in: path
+      required: true
+      schema:
+        type: string
     AppId:
       name: appId
       in: path
@@ -2980,15 +3625,53 @@ components:
       properties:
         name:
           $ref: "#/components/schemas/TenantName"
+        category:
+          $ref: "#/components/schemas/BrandCategory"
+
+    BrandCategory:
+      type: string
+      description: The brand's advertising category; `other` unless set.
+      enum: [fashion_beauty, food_beverages, finance, education_careers, gaming, entertainment, electronics, ecommerce, health_wellness, travel_mobility, other]
+
+    SetBrandCategoryRequest:
+      type: object
+      required: [category]
+      properties:
+        category:
+          $ref: "#/components/schemas/BrandCategory"
+
+    BlockedCategories:
+      type: object
+      required: [categories, items]
+      properties:
+        categories:
+          type: array
+          description: Every advertising category there is, in the order to show them.
+          items:
+            $ref: "#/components/schemas/BrandCategory"
+        items:
+          type: array
+          description: The categories the publisher blocks, sorted.
+          items:
+            type: object
+            required: [category, blockedAt]
+            properties:
+              category:
+                $ref: "#/components/schemas/BrandCategory"
+              blockedAt:
+                type: string
+                format: date-time
 
     AdminBrand:
       type: object
-      required: [brandId, name, createdAt]
+      required: [brandId, name, category, createdAt]
       properties:
         brandId:
           type: string
         name:
           type: string
+        category:
+          $ref: "#/components/schemas/BrandCategory"
         createdAt:
           type: string
           format: date-time
@@ -3077,6 +3760,192 @@ components:
         createdAt:
           type: string
           format: date-time
+        pausedAt:
+          type: string
+          format: date-time
+          description: Set while the publisher has the placement paused; it gets no gigs then.
+
+    NotificationPage:
+      type: object
+      required: [items, unreadCount]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        unreadCount:
+          type: integer
+          minimum: 0
+        nextCursor:
+          type: string
+
+    Notification:
+      type: object
+      required: [notificationId, kind, title, body, createdAt]
+      properties:
+        notificationId:
+          type: string
+        kind:
+          type: string
+          enum: [campaign_stopped, sdk_outdated, payout_recorded, support_reply, support_ticket]
+        title:
+          type: string
+        body:
+          type: string
+        link:
+          type: string
+          description: A dashboard path to open, such as `/publisher/campaigns?phase=paused`.
+        createdAt:
+          type: string
+          format: date-time
+
+    NotificationsRead:
+      type: object
+      required: [unreadCount]
+      properties:
+        unreadCount:
+          type: integer
+          enum: [0]
+
+    AnnouncementAudience:
+      type: string
+      enum: [everyone, brands, publishers]
+
+    PostAnnouncementRequest:
+      type: object
+      required: [audience, title, body]
+      properties:
+        audience:
+          $ref: "#/components/schemas/AnnouncementAudience"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body:
+          type: string
+          minLength: 1
+          maxLength: 4000
+
+    Announcement:
+      type: object
+      required: [announcementId, audience, title, body, createdAt]
+      properties:
+        announcementId:
+          type: string
+        audience:
+          $ref: "#/components/schemas/AnnouncementAudience"
+        title:
+          type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    AnnouncementPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Announcement"
+        nextCursor:
+          type: string
+
+    SupportTicketStatus:
+      type: string
+      enum: [open, answered, closed]
+
+    SupportTopic:
+      type: string
+      enum: [integration, payments, campaigns, account, other]
+
+    OpenSupportTicketRequest:
+      type: object
+      required: [subject, topic, body]
+      properties:
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 150
+        topic:
+          $ref: "#/components/schemas/SupportTopic"
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+
+    SupportReplyRequest:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+
+    SupportTicket:
+      type: object
+      required: [ticketId, ownerKind, ownerId, subject, topic, status, createdAt, updatedAt]
+      properties:
+        ticketId:
+          type: string
+        ownerKind:
+          type: string
+          enum: [brand, publisher]
+        ownerId:
+          type: string
+        subject:
+          type: string
+        topic:
+          $ref: "#/components/schemas/SupportTopic"
+        status:
+          $ref: "#/components/schemas/SupportTicketStatus"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    SupportMessage:
+      type: object
+      required: [messageId, authorName, fromMobtale, body, createdAt]
+      properties:
+        messageId:
+          type: string
+        authorName:
+          type: string
+        fromMobtale:
+          type: boolean
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    SupportConversation:
+      allOf:
+        - $ref: "#/components/schemas/SupportTicket"
+        - type: object
+          required: [messages]
+          properties:
+            messages:
+              type: array
+              items:
+                $ref: "#/components/schemas/SupportMessage"
+
+    SupportTicketPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupportTicket"
+        nextCursor:
+          type: string
 
     DashboardAppList:
       type: object
@@ -3269,15 +4138,30 @@ components:
         reversed: {type: integer, format: int64, minimum: 0}
         earnedPaise: {type: integer, format: int64, minimum: 0}
         reversedPaise: {type: integer, format: int64, minimum: 0}
+        earnedPerVerifiedPaise:
+          type: integer
+          format: int64
+          minimum: 0
+          description: earnedPaise per verified engagement, to the nearest paisa (halves up). Absent when nothing was verified.
 
     EarningsReport:
       type: object
-      required: [from, to, totals, days, placements, rows]
+      required: [from, to, totals, impressions, days, placements, rows]
       properties:
         from: {type: string, format: date}
         to: {type: string, format: date}
         totals:
           $ref: "#/components/schemas/EarningsCounts"
+        impressions:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Gig impressions in the same scope, from the event summaries the worker rebuilds every few minutes.
+        earnedPerThousandImpressionsPaise:
+          type: integer
+          format: int64
+          minimum: 0
+          description: The total earnedPaise for every 1,000 impressions, to the nearest paisa (halves up). Absent when there were none.
         days:
           type: array
           description: The rows added up per day, oldest first.
@@ -3846,12 +4730,14 @@ components:
 
     BrandChoice:
       type: object
-      required: [brandId, name]
+      required: [brandId, name, category]
       properties:
         brandId:
           type: string
         name:
           type: string
+        category:
+          $ref: "#/components/schemas/BrandCategory"
 
     PublisherBlockedBrands:
       type: object
@@ -3864,12 +4750,14 @@ components:
 
     PublisherBlockedBrand:
       type: object
-      required: [brandId, name, blockedAt]
+      required: [brandId, name, category, blockedAt]
       properties:
         brandId:
           type: string
         name:
           type: string
+        category:
+          $ref: "#/components/schemas/BrandCategory"
         blockedAt:
           type: string
           format: date-time

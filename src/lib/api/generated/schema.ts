@@ -562,7 +562,282 @@ export interface paths {
          */
         get: operations["listDashboardApps"];
         put?: never;
+        /**
+         * Add an app to the caller's publisher
+         * @description Publisher users only. The app starts with no placements and no API keys.
+         */
+        post: operations["createDashboardApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/apps/{appId}/placements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a placement to one of the caller's publisher's apps
+         * @description Publisher users only. An app of another publisher reads as `NOT_FOUND`.
+         */
+        post: operations["createDashboardPlacement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/placements/{placementId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop gigs in one of the caller's publisher's placements
+         * @description Publisher users only. From the next ad request on, the placement gets no gigs until resumed. Pausing a paused placement changes nothing. Another publisher's placement reads as `NOT_FOUND`.
+         */
+        post: operations["pauseDashboardPlacement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/placements/{placementId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let gigs back into a paused placement
+         * @description Publisher users only. Resuming a placement that is not paused changes nothing.
+         */
+        post: operations["resumeDashboardPlacement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/apps/{appId}/api-credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * API keys of one of the caller's publisher's apps
+         * @description Publisher users only. Prefixes only; secrets are never stored or shown again.
+         */
+        get: operations["listDashboardApiCredentials"];
+        put?: never;
+        /**
+         * Issue an API key for one of the caller's publisher's apps
+         * @description Publisher users only. The secret is in this response only; Mobtale stores a hash.
+         */
+        post: operations["issueDashboardApiCredential"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/api-credentials/{credentialId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke an API key of one of the caller's publisher's apps
+         * @description Publisher users only. Partner calls with the key fail from then on. Another publisher's key reads as `NOT_FOUND`.
+         */
+        post: operations["revokeDashboardApiCredential"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's notifications, newest first
+         * @description Brand users see their brand's, publisher users their publisher's,
+         *     and super admins Mobtale's own. Each user has their own
+         *     `unreadCount`: what arrived since they last marked all read.
+         */
+        get: operations["listDashboardNotifications"];
+        put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark every notification so far read, for the caller alone
+         * @description Teammates keep their own unread counts.
+         */
+        post: operations["markDashboardNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mobtale's announcements for the caller, newest first
+         * @description Those for everyone and those for the caller's audience: brands or
+         *     publishers. Super admins see all of them.
+         */
+        get: operations["listDashboardAnnouncements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post an announcement to everyone, brands or publishers
+         * @description Super admins only. It shows at once on the dashboards of its audience.
+         */
+        post: operations["postAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/support-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Support tickets the caller can see, most recently changed first
+         * @description Brand and publisher users see their own brand's or publisher's tickets; super admins see every ticket.
+         */
+        get: operations["listSupportTickets"];
+        put?: never;
+        /**
+         * Open a support ticket for the caller's brand or publisher
+         * @description Brand and publisher users only; super admins answer tickets and get `FORBIDDEN` here. Mobtale's team is told in its dashboard.
+         */
+        post: operations["openSupportTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/support-tickets/{ticketId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A support ticket with its messages, oldest first
+         * @description Another brand's or publisher's ticket reads as `NOT_FOUND`.
+         */
+        get: operations["getSupportTicket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/support-tickets/{ticketId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reply on a support ticket
+         * @description A super admin's reply makes the ticket `answered` and tells the brand or publisher; a customer's reply makes it `open`, also when it was closed, and tells Mobtale.
+         */
+        post: operations["replyToSupportTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/support-tickets/{ticketId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close a support ticket
+         * @description Either side may close it. Closing a closed ticket changes nothing.
+         */
+        post: operations["closeSupportTicket"];
         delete?: never;
         options?: never;
         head?: never;
@@ -816,6 +1091,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/dashboard/blocked-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Advertising categories the caller's publisher keeps out of its apps
+         * @description Publisher users only, for their own publisher. Also lists every
+         *     category there is, so the dashboard can show each with its state.
+         *     A brand whose category is blocked is left out of ad requests just as
+         *     a brand blocked by name is.
+         */
+        get: operations["listDashboardBlockedCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/blocked-categories/{category}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category: components["schemas"]["BrandCategory"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Keep every brand of a category out of the caller's publisher's apps
+         * @description Publisher users only, for their own publisher. Takes effect on the
+         *     next ad request. Blocking a category that is already blocked changes nothing.
+         */
+        put: operations["blockDashboardCategory"];
+        post?: never;
+        /**
+         * Let a category's brands back into the caller's publisher's apps
+         * @description Publisher users only, for their own publisher. Brands the publisher
+         *     blocks by name stay blocked. Unblocking a category that is not
+         *     blocked changes nothing.
+         */
+        delete: operations["unblockDashboardCategory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/dashboard/webhook-endpoints": {
         parameters: {
             query?: never;
@@ -999,6 +1326,27 @@ export interface paths {
         /** Show one brand, such as for its name */
         get: operations["getBrand"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/brands/{brandId}/category": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Move a brand to another advertising category
+         * @description Publishers that block the new category stop showing the brand's
+         *     gigs from the next ad request on.
+         */
+        put: operations["setAdminBrandCategory"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1542,10 +1890,30 @@ export interface components {
         };
         CreateBrandRequest: {
             name: components["schemas"]["TenantName"];
+            category?: components["schemas"]["BrandCategory"];
+        };
+        /**
+         * @description The brand's advertising category; `other` unless set.
+         * @enum {string}
+         */
+        BrandCategory: "fashion_beauty" | "food_beverages" | "finance" | "education_careers" | "gaming" | "entertainment" | "electronics" | "ecommerce" | "health_wellness" | "travel_mobility" | "other";
+        SetBrandCategoryRequest: {
+            category: components["schemas"]["BrandCategory"];
+        };
+        BlockedCategories: {
+            /** @description Every advertising category there is, in the order to show them. */
+            categories: components["schemas"]["BrandCategory"][];
+            /** @description The categories the publisher blocks, sorted. */
+            items: {
+                category: components["schemas"]["BrandCategory"];
+                /** Format: date-time */
+                blockedAt: string;
+            }[];
         };
         AdminBrand: {
             brandId: string;
             name: string;
+            category: components["schemas"]["BrandCategory"];
             /** Format: date-time */
             createdAt: string;
         };
@@ -1585,6 +1953,90 @@ export interface components {
             gigTypes: components["schemas"]["GigType"][];
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: date-time
+             * @description Set while the publisher has the placement paused; it gets no gigs then.
+             */
+            pausedAt?: string;
+        };
+        NotificationPage: {
+            items: components["schemas"]["Notification"][];
+            unreadCount: number;
+            nextCursor?: string;
+        };
+        Notification: {
+            notificationId: string;
+            /** @enum {string} */
+            kind: "campaign_stopped" | "sdk_outdated" | "payout_recorded" | "support_reply" | "support_ticket";
+            title: string;
+            body: string;
+            /** @description A dashboard path to open, such as `/publisher/campaigns?phase=paused`. */
+            link?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        NotificationsRead: {
+            /** @enum {integer} */
+            unreadCount: 0;
+        };
+        /** @enum {string} */
+        AnnouncementAudience: "everyone" | "brands" | "publishers";
+        PostAnnouncementRequest: {
+            audience: components["schemas"]["AnnouncementAudience"];
+            title: string;
+            body: string;
+        };
+        Announcement: {
+            announcementId: string;
+            audience: components["schemas"]["AnnouncementAudience"];
+            title: string;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AnnouncementPage: {
+            items: components["schemas"]["Announcement"][];
+            nextCursor?: string;
+        };
+        /** @enum {string} */
+        SupportTicketStatus: "open" | "answered" | "closed";
+        /** @enum {string} */
+        SupportTopic: "integration" | "payments" | "campaigns" | "account" | "other";
+        OpenSupportTicketRequest: {
+            subject: string;
+            topic: components["schemas"]["SupportTopic"];
+            body: string;
+        };
+        SupportReplyRequest: {
+            body: string;
+        };
+        SupportTicket: {
+            ticketId: string;
+            /** @enum {string} */
+            ownerKind: "brand" | "publisher";
+            ownerId: string;
+            subject: string;
+            topic: components["schemas"]["SupportTopic"];
+            status: components["schemas"]["SupportTicketStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SupportMessage: {
+            messageId: string;
+            authorName: string;
+            fromMobtale: boolean;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SupportConversation: components["schemas"]["SupportTicket"] & {
+            messages: components["schemas"]["SupportMessage"][];
+        };
+        SupportTicketPage: {
+            items: components["schemas"]["SupportTicket"][];
+            nextCursor?: string;
         };
         DashboardAppList: {
             items: components["schemas"]["DashboardApp"][];
@@ -1709,6 +2161,11 @@ export interface components {
             earnedPaise: number;
             /** Format: int64 */
             reversedPaise: number;
+            /**
+             * Format: int64
+             * @description earnedPaise per verified engagement, to the nearest paisa (halves up). Absent when nothing was verified.
+             */
+            earnedPerVerifiedPaise?: number;
         };
         EarningsReport: {
             /** Format: date */
@@ -1716,6 +2173,16 @@ export interface components {
             /** Format: date */
             to: string;
             totals: components["schemas"]["EarningsCounts"];
+            /**
+             * Format: int64
+             * @description Gig impressions in the same scope, from the event summaries the worker rebuilds every few minutes.
+             */
+            impressions: number;
+            /**
+             * Format: int64
+             * @description The total earnedPaise for every 1,000 impressions, to the nearest paisa (halves up). Absent when there were none.
+             */
+            earnedPerThousandImpressionsPaise?: number;
             /** @description The rows added up per day, oldest first. */
             days: ({
                 /** Format: date */
@@ -2036,6 +2503,7 @@ export interface components {
         BrandChoice: {
             brandId: string;
             name: string;
+            category: components["schemas"]["BrandCategory"];
         };
         PublisherBlockedBrands: {
             items: components["schemas"]["PublisherBlockedBrand"][];
@@ -2043,6 +2511,7 @@ export interface components {
         PublisherBlockedBrand: {
             brandId: string;
             name: string;
+            category: components["schemas"]["BrandCategory"];
             /** Format: date-time */
             blockedAt: string;
         };
@@ -2638,6 +3107,7 @@ export interface components {
         PublisherId: string;
         EnvironmentPath: components["schemas"]["Environment"];
         BrandId: string;
+        TicketId: string;
         AppId: string;
         PlacementId: string;
         CampaignId: string;
@@ -3372,6 +3842,456 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
+    createDashboardApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAppRequest"];
+            };
+        };
+        responses: {
+            /** @description App created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["App"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    createDashboardPlacement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appId: components["parameters"]["AppId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlacementRequest"];
+            };
+        };
+        responses: {
+            /** @description Placement created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPlacement"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    pauseDashboardPlacement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                placementId: components["parameters"]["PlacementId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The placement, with `pausedAt` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPlacement"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    resumeDashboardPlacement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                placementId: components["parameters"]["PlacementId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The placement, without `pausedAt` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPlacement"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    listDashboardApiCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appId: components["parameters"]["AppId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The app's keys, revoked ones included */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiCredentialList"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    issueDashboardApiCredential: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appId: components["parameters"]["AppId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueApiCredentialRequest"];
+            };
+        };
+        responses: {
+            /** @description Key issued; `secret` is shown only now */
+            201: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedApiCredential"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    revokeDashboardApiCredential: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                credentialId: components["parameters"]["CredentialId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The revoked key */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiCredential"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    listDashboardNotifications: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of notifications */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    markDashboardNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Marked read */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationsRead"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    listDashboardAnnouncements: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of announcements */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    postAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostAnnouncementRequest"];
+            };
+        };
+        responses: {
+            /** @description Posted */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    listSupportTickets: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["SupportTicketStatus"];
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of tickets */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportTicketPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    openSupportTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenSupportTicketRequest"];
+            };
+        };
+        responses: {
+            /** @description Ticket opened, with its first message */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportConversation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    getSupportTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticketId: components["parameters"]["TicketId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ticket and its messages */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportConversation"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    replyToSupportTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticketId: components["parameters"]["TicketId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description The ticket and all its messages */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportConversation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    closeSupportTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticketId: components["parameters"]["TicketId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The closed ticket */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportTicket"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
     getDashboardIntegration: {
         parameters: {
             query?: never;
@@ -3673,6 +4593,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublisherBlockedBrands"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    listDashboardBlockedCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every category and the blocked ones */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockedCategories"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    blockDashboardCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category: components["schemas"]["BrandCategory"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every category and the blocked ones after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockedCategories"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
+        };
+    };
+    unblockDashboardCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category: components["schemas"]["BrandCategory"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every category and the blocked ones after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockedCategories"];
                 };
             };
             401: components["responses"]["AdminUnauthorized"];
@@ -4019,6 +5015,38 @@ export interface operations {
             403: components["responses"]["AdminForbidden"];
             404: components["responses"]["NotFound"];
             500: components["responses"]["InternalError"];
+        };
+    };
+    setAdminBrandCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: components["parameters"]["BrandId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBrandCategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description The brand after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBrand"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuditUnavailable"];
         };
     };
     listPublishers: {
