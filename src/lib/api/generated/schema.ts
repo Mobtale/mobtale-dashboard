@@ -550,6 +550,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/dashboard/payout-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The bank and tax details Mobtale pays the caller's publisher with, masked
+         * @description Publisher users only, for their own publisher. No number is ever shown
+         *     in full here, not even to an owner. `NOT_FOUND` until an owner adds
+         *     them. Served only when the payout details key is set.
+         */
+        get: operations["getDashboardPayoutProfile"];
+        /**
+         * Replace the caller's publisher's bank and tax details
+         * @description Team owners only (`FORBIDDEN` for editors, `READ_ONLY` for viewers).
+         *     Every detail is replaced at once. Spaces and hyphens are taken out of
+         *     the numbers and codes are put in capitals before they are checked.
+         *     The account, PAN and GSTIN numbers are sealed with AES-256-GCM before
+         *     they are stored, and the answer is masked, so they never come back.
+         *     The publisher's team and Mobtale are notified of every change.
+         */
+        put: operations["setDashboardPayoutProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/dashboard/apps": {
         parameters: {
             query?: never;
@@ -2023,6 +2054,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/publishers/{publisherId}/payout-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A publisher's bank and tax details, masked
+         * @description Super admins only. Served only when the payout details key is set.
+         */
+        get: operations["getAdminPayoutProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/publishers/{publisherId}/payout-profile/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A publisher's bank and tax details in full, to make a transfer
+         * @description Super admins only. A POST so the audit log records who saw the
+         *     numbers. Never cached. `PAYOUT_DETAILS_UNREADABLE` when the details
+         *     were sealed under another key version.
+         */
+        post: operations["revealAdminPayoutProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/publishers/{publisherId}/payouts": {
         parameters: {
             query?: never;
@@ -2100,7 +2173,46 @@ export interface components {
             retryable: boolean;
         };
         /** @enum {string} */
-        ErrorCode: "INVALID_REQUEST" | "INVALID_API_SECRET" | "INVALID_ADMIN_TOKEN" | "FORBIDDEN" | "AUDIT_UNAVAILABLE" | "SESSION_EXPIRED" | "NOT_FOUND" | "DELIVERY_INVALID" | "START_TOKEN_INVALID" | "FRAUD_DETECTED" | "DAILY_CAP_REACHED" | "BUDGET_EXHAUSTED" | "INSUFFICIENT_CREDITS" | "REDEMPTION_NOT_RESERVED" | "ENGAGEMENT_NOT_VERIFIED" | "REVERSAL_NOT_COVERED" | "PAYOUT_EXCEEDS_PAYABLE" | "IDEMPOTENCY_CONFLICT" | "CAMPAIGN_STATE_CONFLICT" | "SDK_VERSION_UNSUPPORTED" | "RATE_LIMITED" | "INTERNAL" | "NOT_READY" | "INVALID_CREDENTIALS" | "INVALID_INVITE" | "READ_ONLY" | "EMAIL_TAKEN" | "LAST_OWNER" | "TEAM_STATE_CONFLICT" | "WRONG_PASSWORD";
+        ErrorCode: "INVALID_REQUEST" | "INVALID_API_SECRET" | "INVALID_ADMIN_TOKEN" | "FORBIDDEN" | "AUDIT_UNAVAILABLE" | "SESSION_EXPIRED" | "NOT_FOUND" | "DELIVERY_INVALID" | "START_TOKEN_INVALID" | "FRAUD_DETECTED" | "DAILY_CAP_REACHED" | "BUDGET_EXHAUSTED" | "INSUFFICIENT_CREDITS" | "REDEMPTION_NOT_RESERVED" | "ENGAGEMENT_NOT_VERIFIED" | "REVERSAL_NOT_COVERED" | "PAYOUT_EXCEEDS_PAYABLE" | "IDEMPOTENCY_CONFLICT" | "CAMPAIGN_STATE_CONFLICT" | "SDK_VERSION_UNSUPPORTED" | "RATE_LIMITED" | "INTERNAL" | "NOT_READY" | "INVALID_CREDENTIALS" | "INVALID_INVITE" | "READ_ONLY" | "EMAIL_TAKEN" | "LAST_OWNER" | "TEAM_STATE_CONFLICT" | "WRONG_PASSWORD" | "PAYOUT_DETAILS_UNREADABLE";
+        SetPayoutProfileRequest: {
+            /** @description As the bank has it. */
+            accountHolderName: string;
+            registeredAddress: string;
+            /** @description 9 to 18 digits. */
+            accountNumber: string;
+            /** @description 4 letters, a 0 and 6 letters or digits. */
+            ifsc: string;
+            /** @description 5 letters, 4 digits and a letter. */
+            pan: string;
+            /** @description Optional. 15 characters, carrying the same PAN. */
+            gstin?: string;
+        };
+        MaskedPayoutProfile: {
+            publisherId: string;
+            accountHolderName: string;
+            registeredAddress: string;
+            accountNumberLast4: string;
+            ifsc: string;
+            panLast4: string;
+            /** @description Absent when no GSTIN was given. */
+            gstinLast4?: string;
+            /** Format: date-time */
+            updatedAt: string;
+            updatedByName: string;
+        };
+        RevealedPayoutProfile: {
+            publisherId: string;
+            accountHolderName: string;
+            registeredAddress: string;
+            accountNumber: string;
+            ifsc: string;
+            pan: string;
+            /** @description Absent when no GSTIN was given. */
+            gstin?: string;
+            /** Format: date-time */
+            updatedAt: string;
+            updatedByName: string;
+        };
         HealthStatus: {
             /** @enum {string} */
             status: "ok" | "ready";
@@ -2207,7 +2319,7 @@ export interface components {
         Notification: {
             notificationId: string;
             /** @enum {string} */
-            kind: "campaign_stopped" | "sdk_outdated" | "payout_recorded" | "support_reply" | "support_ticket";
+            kind: "campaign_stopped" | "sdk_outdated" | "payout_recorded" | "support_reply" | "support_ticket" | "payout_details_changed";
             title: string;
             body: string;
             /** @description A dashboard path to open, such as `/publisher/campaigns?phase=paused`. */
@@ -4190,6 +4302,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayoutHistoryPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getDashboardPayoutProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The details, masked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaskedPayoutProfile"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    setDashboardPayoutProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPayoutProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Details saved, masked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaskedPayoutProfile"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -6473,6 +6637,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublisherPayable"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getAdminPayoutProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publisherId: components["parameters"]["PublisherId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The details, masked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaskedPayoutProfile"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    revealAdminPayoutProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publisherId: components["parameters"]["PublisherId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The details in full */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevealedPayoutProfile"];
                 };
             };
             401: components["responses"]["AdminUnauthorized"];

@@ -34,6 +34,7 @@ const doneMessages: Record<ActionDone, string> = {
   teamRoleSet: "Their role is changed. It applies to what they do next.",
   teammateDisabled: "They're signed out and can't sign in again.",
   passwordChanged: "Your password is changed. Other devices are signed out.",
+  payoutProfileSaved: "Your payment profile is saved. Your team and Mobtale were told it changed.",
 };
 
 const errorHints: Record<string, string> = {
@@ -80,6 +81,16 @@ const errorHints: Record<string, string> = {
   LAST_OWNER: "Every account keeps at least one owner. Make someone else an owner first.",
   TEAM_STATE_CONFLICT: "That doesn't apply to this person now. Reload to see where they stand.",
   READ_ONLY: "Viewers can look but not change anything. An owner can give you the editor role.",
+  INVALID_ACCOUNT_HOLDER: "Give the account holder's name as the bank has it, 2 to 120 characters.",
+  INVALID_ADDRESS: "Give the registered address, 10 to 300 characters.",
+  INVALID_ACCOUNT_NUMBER: "The account number should be 9 to 18 digits.",
+  ACCOUNT_NUMBERS_DIFFER: "The two account numbers weren't the same.",
+  INVALID_IFSC: "The IFSC should be 4 letters, a 0 and 6 letters or digits, like ABCD0123456.",
+  INVALID_PAN: "The PAN should be 5 letters, 4 digits and a letter, like ABCDE1234F.",
+  INVALID_GSTIN: "Leave the GSTIN empty, or give the 15 characters that carry the same PAN.",
+  PAYOUT_PROFILE_OFF: "Payment profiles aren't switched on for Mobtale yet, so nothing was saved.",
+  PAYOUT_DETAILS_UNREADABLE:
+    "The saved details can't be opened with the current key. Ask the publisher to enter them again.",
 };
 
 // The query string is user-editable, so only well-formed codes and ids are shown.

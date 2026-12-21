@@ -5,11 +5,15 @@ import { BlockBrandForm } from "@/components/block-brand-form";
 import { BlockedBrandsTable } from "@/components/blocked-brands-table";
 import { createAppFromForm } from "@/app/(dashboard)/admin/actions/create-app-from-form";
 import { CreateAppForm } from "@/components/create-app-form";
+import { PayoutProfileCard } from "@/components/payout-profile-card";
+import { RevealPayoutProfileForm } from "@/components/reveal-payout-profile-form";
 import { SetWebhookEndpointForm } from "@/components/set-webhook-endpoint-form";
 import type { ActionSearchParams } from "@/lib/actions/action-search-params";
 import { readActionNotice } from "@/lib/actions/read-action-notice";
 import { ApiError } from "@/lib/api/api-error";
+import { getAdminPayoutProfile } from "@/lib/api/get-admin-payout-profile";
 import { getPublisher } from "@/lib/api/get-publisher";
+import { loadPayoutProfile } from "@/lib/payouts/load-payout-profile";
 import { listAllBrands } from "@/lib/api/list-all-brands";
 import { listBlockedBrands } from "@/lib/api/list-blocked-brands";
 import { listPublisherApps } from "@/lib/api/list-publisher-apps";
@@ -35,10 +39,11 @@ export default async function AdminPublisherPage({
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   });
-  const [blocked, brands, publisherName] = await Promise.all([
+  const [blocked, brands, publisherName, payoutProfile] = await Promise.all([
     listBlockedBrands(token, publisherId),
     listAllBrands(token),
     nameOrNothing(getPublisher(token, publisherId)),
+    loadPayoutProfile(() => getAdminPayoutProfile(token, publisherId)),
   ]);
 
   return (
@@ -76,6 +81,17 @@ export default async function AdminPublisherPage({
             ))}
           </tbody>
         </table>
+      )}
+      <h2>Payment profile</h2>
+      {payoutProfile.state === "off" ? (
+        <p className="label">Payment profiles are switched off on this API. Set its payout profile key first.</p>
+      ) : payoutProfile.state === "none" ? (
+        <p className="label">This publisher hasn't added a payment profile yet.</p>
+      ) : (
+        <div className="two-col">
+          <PayoutProfileCard profile={payoutProfile.profile} />
+          <RevealPayoutProfileForm publisherId={publisherId} />
+        </div>
       )}
       <h2>Blocked brands</h2>
       <BlockedBrandsTable publisherId={publisherId} blockedBrandIds={blocked.brandIds} brands={brands} />

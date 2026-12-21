@@ -1,4 +1,11 @@
+import { setOwnPayoutProfileFromForm } from "@/app/(dashboard)/publisher/actions/set-own-payout-profile-from-form";
+import { ActionNoticeBanner } from "@/components/action-notice-banner";
 import { EarningsBreakdownTable } from "@/components/earnings-breakdown-table";
+import { PayoutProfileCard } from "@/components/payout-profile-card";
+import { SetPayoutProfileForm } from "@/components/set-payout-profile-form";
+import { readActionNotice } from "@/lib/actions/read-action-notice";
+import { getDashboardPayoutProfile } from "@/lib/api/get-dashboard-payout-profile";
+import { loadPayoutProfile } from "@/lib/payouts/load-payout-profile";
 import { EarningsByPlacementTable } from "@/components/earnings-by-placement-table";
 import { LineChart } from "@/components/line-chart";
 import { PageHead } from "@/components/page-head";
@@ -25,14 +32,17 @@ import { loadReport } from "@/lib/reports/load-report";
 import { readReportFilter } from "@/lib/reports/read-report-filter";
 import { reportQuery } from "@/lib/reports/report-query";
 import type { ReportSearchParams } from "@/lib/reports/report-search-params";
+import type { ActionSearchParams } from "@/lib/actions/action-search-params";
 
 const path = "/publisher/earnings";
-const tabs = ["overview", "breakdown", "payouts"] as const;
+const tabs = ["overview", "breakdown", "payouts", "profile"] as const;
 
 export default async function EarningsPage({
   searchParams,
 }: {
-  searchParams: Promise<ReportSearchParams & { tab?: string | string[]; cursor?: string | string[] }>;
+  searchParams: Promise<
+    ReportSearchParams & ActionSearchParams & { tab?: string | string[]; cursor?: string | string[] }
+  >;
 }) {
   const { actor, token } = await requireSignedInActor();
   requirePathAccess(actor.role, path);
@@ -51,7 +61,7 @@ export default async function EarningsPage({
         title="Earnings"
         description="What Mobtale owes you, what you earned and what has been paid out."
         actions={
-          tab === "payouts" ? undefined : (
+          tab === "payouts" || tab === "profile" ? undefined : (
             <RangeLinks path={path} today={dateInZone(now, displayTimeZone)} filter={filter} keep={`&tab=${tab}`} />
           )
         }
@@ -76,10 +86,12 @@ export default async function EarningsPage({
             { label: "Overview", href: `${path}${query}&tab=overview`, active: tab === "overview" },
             { label: "Breakdown", href: `${path}${query}&tab=breakdown`, active: tab === "breakdown" },
             { label: "Payout history", href: `${path}?tab=payouts`, active: tab === "payouts" },
+            { label: "Payment profile", href: `${path}?tab=profile`, active: tab === "profile" },
           ]}
         />
       </div>
-      <EarningsTab tab={tab} token={token} filter={filter} cursor={cursor} />
+      <ActionNoticeBanner notice={readActionNotice(params)} />
+      <EarningsTab tab={tab} token={token} filter={filter} cursor={cursor} owner={actor.teamRole === "owner"} />
     </>
   );
 }
@@ -89,12 +101,37 @@ async function EarningsTab({
   token,
   filter,
   cursor,
+  owner,
 }: {
   tab: (typeof tabs)[number];
   token: string;
   filter: Parameters<typeof getEarningsReport>[1];
   cursor: string | undefined;
+  owner: boolean;
 }) {
+  if (tab === "profile") {
+    const load = await loadPayoutProfile(() => getDashboardPayoutProfile(token));
+    if (load.state === "off")
+      return (
+        <p className="label">Payment profiles aren't switched on for Mobtale yet. Mobtale's team can turn them on.</p>
+      );
+    return (
+      <>
+        {load.state === "set" ? (
+          <PayoutProfileCard profile={load.profile} />
+        ) : (
+          <p className="label">No payment profile yet. Mobtale needs one to pay you.</p>
+        )}
+        {owner ? (
+          <div className="forms">
+            <SetPayoutProfileForm action={setOwnPayoutProfileFromForm} replacing={load.state === "set"} />
+          </div>
+        ) : (
+          <p className="label">Only an owner of your team can add or change the payment profile.</p>
+        )}
+      </>
+    );
+  }
   if (tab === "payouts") {
     const payouts = await listDashboardPayouts(token, cursor);
     return (
