@@ -74,6 +74,11 @@ export default async function PublisherHomePage({ searchParams }: { searchParams
           hint="Completions Mobtale accepted"
         />
         <StatCard
+          label="Active users"
+          value={"data" in audience ? formatCount(audience.data.totals.activeUsers) : "—"}
+          hint="Opened your app with the SDK"
+        />
+        <StatCard
           label="Users reached"
           value={"data" in audience ? formatCount(audience.data.totals.usersReached) : "—"}
           hint="Distinct users served a gig"

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AnalyticsAudience } from "@/components/analytics-audience";
+import { AnalyticsCommerce } from "@/components/analytics-commerce";
 import { AnalyticsDelivery } from "@/components/analytics-delivery";
 import { AnalyticsEngagement } from "@/components/analytics-engagement";
 import { AnalyticsRevenue } from "@/components/analytics-revenue";
@@ -9,6 +10,7 @@ import { ReportNotice } from "@/components/report-notice";
 import { TabLinks } from "@/components/tab-links";
 import { getAudienceReport } from "@/lib/api/get-audience-report";
 import { getCampaignPerformance } from "@/lib/api/get-campaign-performance";
+import { getCommerceReport } from "@/lib/api/get-commerce-report";
 import { getDeliveryReport } from "@/lib/api/get-delivery-report";
 import { getEarningsReport } from "@/lib/api/get-earnings-report";
 import { requirePathAccess } from "@/lib/auth/require-path-access";
@@ -24,7 +26,7 @@ import { reportQuery } from "@/lib/reports/report-query";
 import type { ReportSearchParams } from "@/lib/reports/report-search-params";
 
 const path = "/publisher/analytics";
-const tabs = ["delivery", "engagement", "audience", "revenue"] as const;
+const tabs = ["delivery", "engagement", "audience", "revenue", "sales"] as const;
 
 export default async function PublisherAnalyticsPage({
   searchParams,
@@ -43,7 +45,7 @@ export default async function PublisherAnalyticsPage({
     <>
       <PageHead
         title="Analytics"
-        description="Delivery, engagement, audience and earnings in your apps."
+        description="Delivery, engagement, audience, earnings and sales with credits in your apps."
         actions={
           <RangeLinks path={path} today={dateInZone(now, displayTimeZone)} filter={filter} keep={`&tab=${tab}`} />
         }
@@ -98,6 +100,14 @@ async function AnalyticsTab({
     return (
       <ReportNotice result={audience}>
         {(report) => <AnalyticsAudience audience={report} filter={filter} />}
+      </ReportNotice>
+    );
+  }
+  if (tab === "sales") {
+    const commerce = await loadReport(() => getCommerceReport(token, filter));
+    return (
+      <ReportNotice result={commerce}>
+        {(report) => <AnalyticsCommerce commerce={report} filter={filter} />}
       </ReportNotice>
     );
   }
