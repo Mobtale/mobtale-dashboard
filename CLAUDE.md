@@ -52,7 +52,11 @@ npm run typecheck && npm test && npm run build
    hover); the CSV keeps ids.
 4. Publisher. Done: payout history on Earnings (paged by `cursor`), blocked
    brands (block or unblock), webhook endpoint per environment (signing secret
-   shown once). Still to do: retention (once the backend exposes it).
+   shown once), the portal shell (sidebar), Home, Configuration (apps,
+   placements, brand restrictions, webhooks) and Campaigns by phase. Next:
+   Analytics (delivery, engagement, audience, revenue), Transactions,
+   Fraud & quality and a fuller Earnings page. Still to do: retention (once the
+   backend exposes it).
 5. Audit log view and engagement reversal for Super Admin.
 6. Pagination on every list (`nextCursor`).
 

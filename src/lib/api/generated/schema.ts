@@ -485,6 +485,7 @@ export interface paths {
          *     - `starts`: engagements started that day.
          *     - `verified`: engagements verified that day and not reversed since.
          *     - `reversed`: engagements verified that day and reversed since.
+         *     - `rejected`: completions verification refused that day.
          *     - `spentPaise`: what the verified engagements cost their brands.
          *       Reversed engagements are refunded, so they are left out.
          *     - `cpvePaise`: `spentPaise` divided by `verified`, rounded to the
@@ -539,6 +540,206 @@ export interface paths {
          *     `FORBIDDEN`.
          */
         get: operations["listDashboardPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/apps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's publisher's apps, each with its placements
+         * @description Publisher users only, for their own publisher. Apps oldest first,
+         *     each with its placements oldest first. Other roles get `FORBIDDEN`.
+         */
+        get: operations["listDashboardApps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/integration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the caller's publisher's SDKs last sent, per app, environment and platform
+         * @description Publisher users only, for their own publisher. One item for each
+         *     app, environment and platform the SDK has sent events from, while
+         *     those events are kept: the SDK version of the newest event, when it
+         *     arrived, and how many arrived in the last `recentWindowSeconds`
+         *     (24 hours unless configured). An app that never sent an event has
+         *     no item.
+         */
+        get: operations["getDashboardIntegration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/publisher-campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Campaigns that target the caller's publisher's placements, newest first
+         * @description Publisher users only, for their own publisher. Drafts are left out,
+         *     and so is everything about the brand's money. `placements` holds
+         *     only the publisher's own placements. `phase` says where the
+         *     campaign stands now: `upcoming` (approved, not started), `running`,
+         *     `paused` or `ended` (ended, or past its end time).
+         */
+        get: operations["listDashboardPublisherCampaigns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/reports/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's publisher's ad requests by day and placement
+         * @description Publisher users only, for their own publisher. One row per day, app,
+         *     placement and environment, days counted in the business time zone.
+         *
+         *     - `requests`: ad requests decisioning answered that day.
+         *     - `filled`: requests that got at least one gig.
+         *     - `noGigs`, `dailyCapReached`, `paused`: requests that got none, by why
+         *       (no campaign could serve, the user hit a daily cap, or Mobtale paused
+         *       delivery).
+         *     - `served`: gigs handed out that day (one request can get up to three).
+         *
+         *     There is no campaign filter: a request is made before a campaign is picked.
+         */
+        get: operations["getDashboardDeliveryReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/reports/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How many distinct users the caller's publisher's apps reached and engaged
+         * @description Publisher users only, for their own publisher. A user is a partner user,
+         *     so one person counts once per environment. `totals` counts distinct users
+         *     over the whole range, so it is not the sum of `days`.
+         *
+         *     - `usersReached`: users served at least one gig.
+         *     - `usersStarted`: users who started at least one gig.
+         *     - `usersVerified`: users with at least one engagement verified and not
+         *       reversed; `repeatUsers` those with more than one; `verified` counts
+         *       those engagements.
+         */
+        get: operations["getDashboardAudienceReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/reports/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's publisher's share of verified engagements, by day, placement and campaign
+         * @description Publisher users only, for their own publisher. One row per day (when the
+         *     engagements were verified), app, placement, environment and campaign.
+         *     `earnedPaise` is the share the ledger booked to the publisher for
+         *     engagements that still stand, read from the ledger and never worked out
+         *     again; `reversedPaise` is the share of engagements reversed since, which
+         *     the ledger took back. Sandbox engagements earn nothing. Nothing about what
+         *     the brand paid is shown. `days` and `placements` add the rows up per
+         *     day and per placement, so no client has to add money up.
+         */
+        get: operations["getDashboardEarningsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/engagements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Engagements in the caller's publisher's apps, newest started first
+         * @description Publisher users only, for their own publisher. `status` is `reversed` for a
+         *     verified engagement whose payment was taken back since. `earnedPaise` is
+         *     the share the ledger booked to the publisher when it was verified (0 for
+         *     sandbox and unverified ones), still shown once reversed. Why a completion
+         *     was rejected is never shown.
+         */
+        get: operations["listDashboardEngagements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Credits the caller's publisher's users spent or held for orders, newest first
+         * @description Publisher users only, for their own publisher. The same redemptions
+         *     partners make with `POST /v1/redemptions`, without the user.
+         */
+        get: operations["listDashboardRedemptions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1385,6 +1586,213 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        DashboardAppList: {
+            items: components["schemas"]["DashboardApp"][];
+        };
+        DashboardApp: components["schemas"]["App"] & {
+            placements: components["schemas"]["AdminPlacement"][];
+        };
+        IntegrationStatusList: {
+            /** Format: int64 */
+            recentWindowSeconds: number;
+            items: components["schemas"]["IntegrationStatus"][];
+        };
+        IntegrationStatus: {
+            appId: string;
+            appName: string;
+            environment: components["schemas"]["Environment"];
+            /** @description As the SDK sent it in its platform header. */
+            platform: string;
+            /** @description The SDK version of the newest event. */
+            sdkVersion: string;
+            /**
+             * Format: date-time
+             * @description When the server received the newest event.
+             */
+            lastEventAt: string;
+            /** Format: int64 */
+            recentEvents: number;
+        };
+        /** @enum {string} */
+        CampaignPhase: "upcoming" | "running" | "paused" | "ended";
+        PublisherCampaignPage: {
+            items: components["schemas"]["PublisherCampaign"][];
+            /** @description Absent on the last page. */
+            nextCursor?: string;
+        };
+        PublisherCampaign: {
+            campaignId: string;
+            name: string;
+            brandId: string;
+            brandName: string;
+            gigType: components["schemas"]["GigType"];
+            status: components["schemas"]["CampaignStatus"];
+            phase: components["schemas"]["CampaignPhase"];
+            /** Format: int64 */
+            rewardCredits: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            placements: components["schemas"]["PlacementRef"][];
+        };
+        PlacementRef: {
+            placementId: string;
+            name: string;
+            appId: string;
+            appName: string;
+        };
+        DeliveryCounts: {
+            /** Format: int64 */
+            requests: number;
+            /** Format: int64 */
+            filled: number;
+            /** Format: int64 */
+            noGigs: number;
+            /** Format: int64 */
+            dailyCapReached: number;
+            /** Format: int64 */
+            paused: number;
+            /** Format: int64 */
+            served: number;
+        };
+        DeliveryReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            totals: components["schemas"]["DeliveryCounts"];
+            rows: ({
+                /** Format: date */
+                day: string;
+                appId: string;
+                appName: string;
+                placementId: string;
+                placementName: string;
+                environment: components["schemas"]["Environment"];
+            } & components["schemas"]["DeliveryCounts"])[];
+        };
+        AudienceReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            totals: {
+                /** Format: int64 */
+                usersReached: number;
+                /** Format: int64 */
+                usersStarted: number;
+                /** Format: int64 */
+                usersVerified: number;
+                /** Format: int64 */
+                repeatUsers: number;
+                /** Format: int64 */
+                verified: number;
+            };
+            days: {
+                /** Format: date */
+                day: string;
+                /** Format: int64 */
+                usersReached: number;
+                /** Format: int64 */
+                usersVerified: number;
+            }[];
+        };
+        EarningsCounts: {
+            /** Format: int64 */
+            verified: number;
+            /** Format: int64 */
+            reversed: number;
+            /** Format: int64 */
+            earnedPaise: number;
+            /** Format: int64 */
+            reversedPaise: number;
+        };
+        EarningsReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            totals: components["schemas"]["EarningsCounts"];
+            /** @description The rows added up per day, oldest first. */
+            days: ({
+                /** Format: date */
+                day: string;
+            } & components["schemas"]["EarningsCounts"])[];
+            /** @description The rows added up per app and placement, highest earned first. */
+            placements: ({
+                appId: string;
+                appName: string;
+                placementId: string;
+                placementName: string;
+            } & components["schemas"]["EarningsCounts"])[];
+            rows: ({
+                /** Format: date */
+                day: string;
+                appId: string;
+                appName: string;
+                placementId: string;
+                placementName: string;
+                environment: components["schemas"]["Environment"];
+                campaignId: string;
+                campaignName: string;
+                brandName: string;
+            } & components["schemas"]["EarningsCounts"])[];
+        };
+        /** @enum {string} */
+        RedemptionStatus: "reserved" | "confirmed" | "cancelled" | "expired";
+        /** @enum {string} */
+        PublisherEngagementStatus: "started" | "verified" | "rejected" | "reversed";
+        PublisherEngagementPage: {
+            items: components["schemas"]["PublisherEngagement"][];
+            /** @description Absent on the last page. */
+            nextCursor?: string;
+        };
+        PublisherEngagement: {
+            engagementId: string;
+            status: components["schemas"]["PublisherEngagementStatus"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            completedAt?: string;
+            /** Format: date-time */
+            reversedAt?: string;
+            /** @enum {string} */
+            reversalReason?: "fraud" | "brand_refund" | "mistake";
+            environment: components["schemas"]["Environment"];
+            appId: string;
+            appName: string;
+            placementId: string;
+            placementName: string;
+            campaignId: string;
+            campaignName: string;
+            brandName: string;
+            /** Format: int64 */
+            rewardCredits: number;
+            /** Format: int64 */
+            earnedPaise: number;
+        };
+        PublisherRedemptionPage: {
+            items: components["schemas"]["PublisherRedemption"][];
+            /** @description Absent on the last page. */
+            nextCursor?: string;
+        };
+        PublisherRedemption: {
+            redemptionId: string;
+            orderRef: string;
+            environment: components["schemas"]["Environment"];
+            /** Format: int64 */
+            amountCredits: number;
+            /** Format: int64 */
+            amountPaise: number;
+            status: components["schemas"]["RedemptionStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+        };
         IssueApiCredentialRequest: {
             environment: components["schemas"]["Environment"];
         };
@@ -2014,6 +2422,11 @@ export interface components {
             verified: number;
             /** Format: int64 */
             reversed: number;
+            /**
+             * Format: int64
+             * @description Completions verification refused, on the day it refused them.
+             */
+            rejected: number;
             /**
              * Format: int64
              * @description Absent for publisher users.
@@ -2928,6 +3341,235 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayoutHistoryPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listDashboardApps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The publisher's apps, possibly none */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardAppList"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getDashboardIntegration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The publisher's integration status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationStatusList"];
+                };
+            };
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listDashboardPublisherCampaigns: {
+        parameters: {
+            query?: {
+                phase?: components["schemas"]["CampaignPhase"];
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of campaigns */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublisherCampaignPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getDashboardDeliveryReport: {
+        parameters: {
+            query: {
+                /** @description First day, included, in the business time zone. */
+                from: components["parameters"]["SummaryFrom"];
+                /** @description Last day, included. The range may span at most the server's limit (92 days unless configured). */
+                to: components["parameters"]["SummaryTo"];
+                appId?: components["parameters"]["SummaryAppId"];
+                environment?: components["parameters"]["SummaryEnvironment"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report, possibly with no rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getDashboardAudienceReport: {
+        parameters: {
+            query: {
+                /** @description First day, included, in the business time zone. */
+                from: components["parameters"]["SummaryFrom"];
+                /** @description Last day, included. The range may span at most the server's limit (92 days unless configured). */
+                to: components["parameters"]["SummaryTo"];
+                appId?: components["parameters"]["SummaryAppId"];
+                environment?: components["parameters"]["SummaryEnvironment"];
+                campaignId?: components["parameters"]["SummaryCampaignId"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report, possibly with no rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudienceReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getDashboardEarningsReport: {
+        parameters: {
+            query: {
+                /** @description First day, included, in the business time zone. */
+                from: components["parameters"]["SummaryFrom"];
+                /** @description Last day, included. The range may span at most the server's limit (92 days unless configured). */
+                to: components["parameters"]["SummaryTo"];
+                appId?: components["parameters"]["SummaryAppId"];
+                environment?: components["parameters"]["SummaryEnvironment"];
+                campaignId?: components["parameters"]["SummaryCampaignId"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report, possibly with no rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarningsReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listDashboardEngagements: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PublisherEngagementStatus"];
+                environment?: components["schemas"]["Environment"];
+                appId?: string;
+                campaignId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublisherEngagementPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["AdminUnauthorized"];
+            403: components["responses"]["AdminForbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listDashboardRedemptions: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["RedemptionStatus"];
+                environment?: components["schemas"]["Environment"];
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublisherRedemptionPage"];
                 };
             };
             400: components["responses"]["BadRequest"];

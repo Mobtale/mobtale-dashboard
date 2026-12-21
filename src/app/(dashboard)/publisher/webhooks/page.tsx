@@ -1,3 +1,5 @@
+import { ConfigurationTabs } from "@/components/configuration-tabs";
+import { PageHead } from "@/components/page-head";
 import { SetOwnWebhookEndpointForm } from "@/components/set-own-webhook-endpoint-form";
 import { WebhookEndpointsTable } from "@/components/webhook-endpoints-table";
 import { ApiError } from "@/lib/api/api-error";
@@ -17,7 +19,8 @@ export default async function WebhooksPage() {
 
   return (
     <>
-      <h1>Webhooks</h1>
+      <PageHead title="Configuration" description="Your applications, placements and advertising preferences." />
+      <ConfigurationTabs active="webhooks" />
       {endpoints === null ? (
         <p className="label">Webhooks aren't switched on for Mobtale yet. Mobtale's team can turn them on.</p>
       ) : (
