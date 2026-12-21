@@ -1,4 +1,7 @@
+import { createOwnAppFromForm } from "@/app/(dashboard)/publisher/actions/create-own-app-from-form";
+import { ActionNoticeBanner } from "@/components/action-notice-banner";
 import { ConfigurationTabs } from "@/components/configuration-tabs";
+import { CreateAppForm } from "@/components/create-app-form";
 import { PageHead } from "@/components/page-head";
 import { PublisherAppsTable } from "@/components/publisher-apps-table";
 import { PublisherPlacementsTable } from "@/components/publisher-placements-table";
@@ -7,6 +10,8 @@ import { ReportNotice } from "@/components/report-notice";
 import { getDeliveryReport } from "@/lib/api/get-delivery-report";
 import { getEarningsReport } from "@/lib/api/get-earnings-report";
 import { getIntegrationStatus } from "@/lib/api/get-integration-status";
+import { readActionNotice } from "@/lib/actions/read-action-notice";
+import type { ActionSearchParams } from "@/lib/actions/action-search-params";
 import { listDashboardApps } from "@/lib/api/list-dashboard-apps";
 import { requirePathAccess } from "@/lib/auth/require-path-access";
 import { requireSignedInActor } from "@/lib/auth/require-signed-in-actor";
@@ -24,7 +29,7 @@ const path = "/publisher/apps";
 export default async function PublisherAppsPage({
   searchParams,
 }: {
-  searchParams: Promise<ReportSearchParams & { tab?: string | string[] | undefined }>;
+  searchParams: Promise<ReportSearchParams & ActionSearchParams & { tab?: string | string[] | undefined }>;
 }) {
   const { actor, token } = await requireSignedInActor();
   requirePathAccess(actor.role, path);
@@ -33,6 +38,7 @@ export default async function PublisherAppsPage({
   const now = new Date();
   const filter = readReportFilter(params, now, displayTimeZone, getConfig().reportDefaultDays);
   const apps = await loadReport(() => listDashboardApps(token));
+  const notice = readActionNotice(params);
 
   if (tab === "applications") {
     const integration = await loadReport(() => getIntegrationStatus(token));
@@ -40,12 +46,16 @@ export default async function PublisherAppsPage({
       <>
         <PageHead title="Configuration" description="Your applications, placements and advertising preferences." />
         <ConfigurationTabs active="applications" />
+        <ActionNoticeBanner notice={notice} />
         <ReportNotice result={apps}>
           {(list) => (
             <PublisherAppsTable apps={list.items} integration={"data" in integration ? integration.data : undefined} />
           )}
         </ReportNotice>
-        <p className="label">Mobtale adds new apps and placements for you; ask your Mobtale contact for one.</p>
+        <p className="label">Open an application to add its placements and API keys.</p>
+        <div className="forms">
+          <CreateAppForm action={createOwnAppFromForm} />
+        </div>
       </>
     );
   }
@@ -64,6 +74,7 @@ export default async function PublisherAppsPage({
         }
       />
       <ConfigurationTabs active="placements" />
+      <ActionNoticeBanner notice={notice} />
       <p className="label">
         Numbers from {filter.from} to {filter.to}.
       </p>

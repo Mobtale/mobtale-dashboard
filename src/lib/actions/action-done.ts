@@ -11,6 +11,8 @@ export type ActionDone =
   | "publisherCreated"
   | "appCreated"
   | "placementCreated"
+  | "placementPaused"
+  | "placementResumed"
   | "brandBlocked"
   | "brandUnblocked"
   | "ownBrandBlocked"

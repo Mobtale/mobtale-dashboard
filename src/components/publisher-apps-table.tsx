@@ -1,5 +1,6 @@
 import type { DashboardApp } from "@/lib/api/types/dashboard-app";
 import type { IntegrationStatusList } from "@/lib/api/types/integration-status-list";
+import Link from "next/link";
 import { formatDateTime } from "@/lib/format/format-date-time";
 import { integrationState } from "@/lib/publisher/integration-state";
 import { labelOf } from "@/lib/publisher/label-of";
@@ -13,7 +14,7 @@ export function PublisherAppsTable({
   apps: DashboardApp[];
   integration: IntegrationStatusList | undefined;
 }) {
-  if (apps.length === 0) return <p className="label">No apps yet. Mobtale adds your apps when you are set up.</p>;
+  if (apps.length === 0) return <p className="label">No apps yet. Add your first one below.</p>;
   return (
     <div className="table-wrap">
       <table>
@@ -35,7 +36,9 @@ export function PublisherAppsTable({
             return (
               <tr key={app.appId}>
                 <td>
-                  <strong>{app.name}</strong>
+                  <Link href={`/publisher/apps/${encodeURIComponent(app.appId)}`}>
+                    <strong>{app.name}</strong>
+                  </Link>
                   <div className="label">
                     <code>{app.appId}</code>
                   </div>

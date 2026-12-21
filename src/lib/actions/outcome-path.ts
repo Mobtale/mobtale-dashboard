@@ -8,5 +8,5 @@ export function outcomePath(basePath: string, outcome: ActionOutcome): string {
     params.set("error", outcome.code);
     if (outcome.requestId) params.set("requestId", outcome.requestId);
   }
-  return `${basePath}?${params.toString()}`;
+  return `${basePath}${basePath.includes("?") ? "&" : "?"}${params.toString()}`;
 }

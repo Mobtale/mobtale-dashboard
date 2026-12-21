@@ -1,11 +1,11 @@
-import { createPlacementFromForm } from "@/app/(dashboard)/admin/actions/create-placement-from-form";
+import type { FormAction } from "@/lib/actions/form-action";
 import { gigTypeLabels } from "@/lib/tenants/gig-type-labels";
 import { gigTypes } from "@/lib/tenants/gig-types";
 import { tenantNameMaxLength } from "@/lib/tenants/tenant-name-max-length";
 
-export function CreatePlacementForm({ appId }: { appId: string }) {
+export function CreatePlacementForm({ action, appId }: { action: FormAction; appId: string }) {
   return (
-    <form action={createPlacementFromForm} className="card form">
+    <form action={action} className="card form">
       <h2>Add a placement</h2>
       <p className="label">A place in the app where gigs can show, such as an Earn tab.</p>
       <input type="hidden" name="appId" value={appId} />

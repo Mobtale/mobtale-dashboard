@@ -15,6 +15,8 @@ const doneMessages: Record<ActionDone, string> = {
   publisherCreated: "The publisher is added.",
   appCreated: "The app is added. Add a placement and an API key next.",
   placementCreated: "The placement is added.",
+  placementPaused: "The placement is paused. It gets no gigs from the next ad request on.",
+  placementResumed: "The placement is live again.",
   brandBlocked: "That brand's gigs won't show in this publisher's apps.",
   brandUnblocked: "That brand's gigs can show in this publisher's apps again.",
   ownBrandBlocked: "That brand's gigs won't show in your apps from the next request on.",

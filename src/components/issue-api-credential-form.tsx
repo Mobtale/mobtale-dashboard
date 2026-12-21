@@ -1,15 +1,15 @@
 "use client";
 
 import { useActionState } from "react";
-import { issueApiCredentialFromForm } from "@/app/(dashboard)/admin/actions/issue-api-credential-from-form";
+import type { SecretOnceAction } from "@/lib/actions/secret-once-action";
 import type { SecretOnceState } from "@/lib/actions/secret-once-state";
 import { environments } from "@/lib/tenants/environments";
 import { SecretOnceNotice } from "./secret-once-notice";
 
 const idle: SecretOnceState = { status: "idle" };
 
-export function IssueApiCredentialForm({ appId }: { appId: string }) {
-  const [state, formAction, pending] = useActionState(issueApiCredentialFromForm, idle);
+export function IssueApiCredentialForm({ action, appId }: { action: SecretOnceAction; appId: string }) {
+  const [state, formAction, pending] = useActionState(action, idle);
   return (
     <form action={formAction} className="card form">
       <h2>Issue an API key</h2>

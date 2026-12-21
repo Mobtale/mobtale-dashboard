@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionNoticeBanner } from "@/components/action-notice-banner";
+import { createPlacementFromForm } from "@/app/(dashboard)/admin/actions/create-placement-from-form";
+import { issueApiCredentialFromForm } from "@/app/(dashboard)/admin/actions/issue-api-credential-from-form";
+import { revokeApiCredentialFromForm } from "@/app/(dashboard)/admin/actions/revoke-api-credential-from-form";
 import { ApiCredentialsTable } from "@/components/api-credentials-table";
 import { CreatePlacementForm } from "@/components/create-placement-form";
 import { IssueApiCredentialForm } from "@/components/issue-api-credential-form";
@@ -85,10 +88,10 @@ export default async function AdminAppPage({
         </table>
       )}
       <h2>API keys</h2>
-      <ApiCredentialsTable appId={appId} credentials={credentials.items} />
+      <ApiCredentialsTable appId={appId} credentials={credentials.items} revokeAction={revokeApiCredentialFromForm} />
       <div className="forms">
-        <CreatePlacementForm appId={appId} />
-        <IssueApiCredentialForm appId={appId} />
+        <CreatePlacementForm action={createPlacementFromForm} appId={appId} />
+        <IssueApiCredentialForm action={issueApiCredentialFromForm} appId={appId} />
       </div>
     </>
   );
