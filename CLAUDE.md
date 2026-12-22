@@ -73,4 +73,5 @@ npm run typecheck && npm test && npm run build
 
 ## Open questions
 
-- Hosting (assume a container next to the API, behind the same domain)
+- Hosting: a container (`Dockerfile`) next to the API behind Caddy, set up by
+  the backend's `deploy/sandbox` for the hosted sandbox
