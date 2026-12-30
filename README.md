@@ -23,3 +23,7 @@ production mode, so the session cookie is `Secure`: serve it over https (the
 backend's `deploy/sandbox` puts it behind Caddy).
 
 See `CLAUDE.md`, `CODEBUILDING.md` and `ARCHITECTURE.md`.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
